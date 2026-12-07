@@ -7,7 +7,7 @@
     <link rel="manifest" href="manifest.webmanifest">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <title>Raccoon OS 6.3.3 - 终极增强版</title>
+    <title>Raccoon OS 6.4.0 - 终极增强版</title>
     <script src="https://cdn.tailwindcss.com">
     </script>
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
@@ -3418,6 +3418,7 @@
                 // 浏览器数据
                 this.bookmarks = this.loadBookmarks();
                 this.history = this.loadHistory();
+                this.blocklist = this.loadBlocklist();
                 this.notifications = [];
                 this.notifBadge = 0;
                 // 系统设置
@@ -3622,6 +3623,112 @@
                 this.history.unshift({ url, title, time: new Date().toISOString() });
                 if (this.history.length > 50) this.history.pop();
                 this.saveHistory();
+            }
+
+            // ---------- 恶意地址拦截（内置清单：国家网络安全通报中心 续二十二）----------
+            builtinBlocklist() {
+                const src = '国家网络安全通报中心《重点防范境外恶意网址和恶意IP（续二十二）》2026-11-16';
+                const rows = [
+                    ['x41t3.buzz', 'domain', 'RemCos 后门', '172.67.150.118'],
+                    ['ptanhi.vhashvach.uno', 'domain', 'Catddos 僵尸网络', '191.217.250.124'],
+                    ['emotet.proxetine.com', 'domain', 'AsyncRAT 后门', '104.21.50.216'],
+                    ['iheucdmon2.localto.net', 'domain', 'NjRAT 后门', '89.163.135.20'],
+                    ['176.65.139.36', 'ip', 'Gafgyt 僵尸网络', ''],
+                    ['bigr.dyn', 'domain', 'TBot 僵尸网络', '87.49.5.113'],
+                    ['213.163.194.225', 'ip', 'Mirai 僵尸网络', ''],
+                    ['twzvmwhuni.localto.net', 'domain', 'RemCos 后门', '188.132.242.67'],
+                    ['zxsx3ss.ddns.net', 'domain', 'NjRAT 后门', '188.54.115.37'],
+                    ['bocbathode.devs.surf', 'domain', 'CondiBot 僵尸网络', '160.250.5.200']
+                ];
+                const out = [];
+                rows.forEach(r => {
+                    out.push({ host: r[0], type: r[1], family: r[2], source: src, builtin: true });
+                    if (r[3]) out.push({ host: r[3], type: 'ip', family: r[2], source: src, builtin: true, pairedWith: r[0] });
+                });
+                return out;
+            }
+
+            loadBlocklist() {
+                const entries = this.builtinBlocklist().map(e => ({ ...e }));
+                let saved = null;
+                try { saved = JSON.parse(localStorage.getItem('raccoonos_blocklist') || 'null'); } catch (e) { saved = null; }
+                if (!saved || typeof saved !== 'object') return { enabled: true, entries };
+                const removed = Array.isArray(saved.removed) ? saved.removed.map(h => String(h).toLowerCase()) : [];
+                const kept = entries.filter(e => removed.indexOf(String(e.host).toLowerCase()) === -1);
+                const custom = Array.isArray(saved.custom) ? saved.custom : [];
+                custom.forEach(item => {
+                    const host = String(item && item.host !== undefined ? item.host : item || '').trim().toLowerCase();
+                    if (!host) return;
+                    if (kept.some(e => String(e.host).toLowerCase() === host)) return;
+                    kept.push({ host, type: 'custom', family: '手动添加', builtin: false, source: '手动添加' });
+                });
+                return { enabled: saved.enabled === undefined ? true : !!saved.enabled, entries: kept };
+            }
+
+            saveBlocklist() {
+                try {
+                    const builtinHosts = this.builtinBlocklist().map(e => String(e.host).toLowerCase());
+                    const present = this.blocklist.entries.map(e => String(e.host).toLowerCase());
+                    const removed = builtinHosts.filter(h => present.indexOf(h) === -1);
+                    const custom = this.blocklist.entries.filter(e => !e.builtin).map(e => e.host);
+                    localStorage.setItem('raccoonos_blocklist', JSON.stringify({
+                        enabled: !!this.blocklist.enabled,
+                        removed: removed,
+                        custom: custom
+                    }));
+                } catch (e) {}
+            }
+
+            normalizeHost(input) {
+                let s = String(input || '').trim();
+                if (!s) return '';
+                if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(s)) s = 'https://' + s;
+                try {
+                    const u = new URL(s);
+                    return String(u.hostname || '').toLowerCase().replace(/^www\./, '').replace(/\.$/, '');
+                } catch (e) {
+                    return '';
+                }
+            }
+
+            matchBlocked(input) {
+                if (!this.blocklist || !this.blocklist.enabled) return null;
+                const host = this.normalizeHost(input);
+                if (!host) return null;
+                const hit = this.blocklist.entries.find(e => {
+                    const h = String(e.host || '').toLowerCase().replace(/^www\./, '');
+                    if (!h) return false;
+                    return host === h || host.endsWith('.' + h);
+                });
+                return hit || null;
+            }
+
+            addBlockEntry(raw) {
+                const host = this.normalizeHost(raw);
+                if (!host) return { ok: false, reason: '地址格式不正确' };
+                if (this.blocklist.entries.some(e => String(e.host).toLowerCase() === host)) {
+                    return { ok: false, reason: '已在名单中' };
+                }
+                this.blocklist.entries.push({ host: host, type: 'custom', family: '手动添加', builtin: false, source: '手动添加', addedAt: new Date().toISOString() });
+                this.saveBlocklist();
+                return { ok: true, host: host };
+            }
+
+            removeBlockEntry(host) {
+                const h = String(host || '').toLowerCase();
+                this.blocklist.entries = this.blocklist.entries.filter(e => String(e.host).toLowerCase() !== h);
+                this.saveBlocklist();
+            }
+
+            resetBlocklist() {
+                this.blocklist = { enabled: true, entries: this.builtinBlocklist().map(e => ({ ...e })) };
+                this.saveBlocklist();
+            }
+
+            blocklistStats() {
+                const total = this.blocklist.entries.length;
+                const builtin = this.blocklist.entries.filter(e => e.builtin).length;
+                return { total, builtin, custom: total - builtin };
             }
 
             init() {
@@ -3867,7 +3974,10 @@
                 this.activateWindow(winObj);
                 this.placeWindow(winElement, winObj);
                 if (url) {
-                    if (typeof winElement._navigate === 'function') {
+                    const blocked = this.matchBlocked(url);
+                    if (blocked && typeof winElement._showBlocked === 'function') {
+                        winElement._showBlocked(blocked, url);
+                    } else if (typeof winElement._navigate === 'function') {
                         winElement._navigate(url);
                     } else {
                         const input = winElement.querySelector('input[placeholder*="网址"]');
@@ -4425,6 +4535,50 @@ case 'textviewer':
                             this.showToast('默认搜索引擎已切换', 'search');
                         });
                     }
+                    const blToggle = mainContent.querySelector('#settings-blocklist-toggle');
+                    if (blToggle) {
+                        blToggle.addEventListener('click', () => {
+                            blToggle.classList.toggle('toggle-active');
+                            this.blocklist.enabled = blToggle.classList.contains('toggle-active');
+                            this.saveBlocklist();
+                            this.showToast(this.blocklist.enabled ? '拦截已启用' : '拦截已关闭', this.blocklist.enabled ? 'shield' : 'shield_with_heart');
+                        });
+                    }
+                    const blList = mainContent.querySelector('#settings-blocklist-list');
+                    if (blList) {
+                        blList.addEventListener('click', (e) => {
+                            const btn = e.target.closest('.bl-del');
+                            if (!btn) return;
+                            const host = btn.getAttribute('data-host');
+                            this.removeBlockEntry(host);
+                            this.showToast('已从名单移除：' + host, 'delete');
+                            mainContent.innerHTML = this.getSettingsBrowser();
+                            this.bindSettingsEvents('browser');
+                        });
+                    }
+                    const blAddBtn = mainContent.querySelector('#settings-blocklist-add');
+                    const blInput = mainContent.querySelector('#settings-blocklist-input');
+                    const doAddBlock = () => {
+                        if (!blInput) return;
+                        const res = this.addBlockEntry(blInput.value);
+                        if (!res.ok) { this.showToast(res.reason, 'error'); return; }
+                        this.showToast('已加入拦截名单：' + res.host, 'gpp_good');
+                        mainContent.innerHTML = this.getSettingsBrowser();
+                        this.bindSettingsEvents('browser');
+                    };
+                    if (blAddBtn) blAddBtn.addEventListener('click', doAddBlock);
+                    if (blInput) blInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); doAddBlock(); } });
+                    const blReset = mainContent.querySelector('#settings-blocklist-reset');
+                    if (blReset) {
+                        blReset.addEventListener('click', () => {
+                            this.showSystemDialog('恢复内置清单', '将恢复全部内置恶意地址，并清空手动添加的条目。继续？', () => {
+                                this.resetBlocklist();
+                                this.showToast('内置清单已恢复', 'shield');
+                                mainContent.innerHTML = this.getSettingsBrowser();
+                                this.bindSettingsEvents('browser');
+                            });
+                        });
+                    }
                     const clearBtn = mainContent.querySelector('#settings-clear-browser');
                     if (clearBtn) {
                         clearBtn.addEventListener('click', () => {
@@ -4790,7 +4944,7 @@ case 'textviewer':
                     <div class="set-section" style="text-align:center;padding:20px 0;">
                         <div class="text-4xl mb-2">🦝</div>
                         <h4 style="font-size:20px;font-weight:400;color:#111;">Raccoon OS</h4>
-                        <p style="font-size:13px;color:#777;">版本 6.3.3</p>
+                        <p style="font-size:13px;color:#777;">版本 6.4.0</p>
                     </div>
                     <div class="set-section">
                         <div class="set-section-title">系统信息</div>
@@ -4881,6 +5035,40 @@ case 'textviewer':
                             </select>
                         </div>
                     </div>
+                    <div class="set-section" id="settings-blocklist-section">
+                        <div class="set-section-title">恶意地址拦截</div>
+                        <div class="set-row">
+                            <div>
+                                <div class="set-row-label">启用拦截</div>
+                                <div class="set-row-desc">命中名单的网址 / IP 不会在 Raccoon 浏览器里加载</div>
+                            </div>
+                            <div class="toggle-switch ${this.blocklist.enabled ? 'toggle-active' : ''}" id="settings-blocklist-toggle"></div>
+                        </div>
+                        <div class="set-row" style="align-items:flex-start;">
+                            <div style="width:100%;">
+                                <div class="set-row-label" style="margin-bottom:6px;">名单 · 共 ${this.blocklist.entries.length} 条
+                                    <span style="font-size:11px;color:#8a94a6;font-weight:400;">（内置 ${this.blocklistStats().builtin} · 自定义 ${this.blocklistStats().custom}）</span>
+                                </div>
+                                <div id="settings-blocklist-list" style="max-height:210px;overflow:auto;border:1px solid #e6eaf2;border-radius:10px;">
+                                    ${this.blocklist.entries.map(e => `
+                                        <div class="bl-row" style="display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:8px 10px;border-bottom:1px solid #f0f3f8;font-size:12px;">
+                                            <span style="flex:1 1 auto;min-width:140px;word-break:break-all;color:#1b2432;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;">${e.host}</span>
+                                            <span style="flex:0 0 auto;color:#7c8798;font-size:11px;white-space:nowrap;">${e.family || ''}</span>
+                                            <span style="flex:0 0 auto;font-size:10px;padding:1px 6px;border-radius:4px;${e.builtin ? 'background:#eef3fb;color:#3b6fc4;' : 'background:#f2f5f0;color:#4a7a3a;'}">${e.builtin ? '内置' : '自定义'}</span>
+                                            <button class="bl-del" data-host="${e.host}" style="flex:0 0 auto;border:none;background:transparent;color:#c0392b;cursor:pointer;font-size:12px;padding:2px 4px;">移除</button>
+                                        </div>
+                                    `).join('') || '<div style="padding:14px;color:#8a94a6;font-size:12px;">名单为空</div>'}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="set-row">
+                            <div style="display:flex;flex-wrap:wrap;gap:8px;width:100%;align-items:center;">
+                                <input id="settings-blocklist-input" type="text" placeholder="添加域名或 IP" style="flex:1 1 150px;min-width:90px;padding:7px 10px;border:1px solid #d9dfe9;border-radius:8px;font-size:12.5px;color:#1b2432;outline:none;">
+                                <button id="settings-blocklist-add" class="nt-btn" style="flex:0 0 auto;white-space:nowrap;">添加</button>
+                                <button id="settings-blocklist-reset" class="nt-btn" style="flex:0 0 auto;white-space:nowrap;">恢复内置</button>
+                            </div>
+                        </div>
+                    </div>
                     <div class="set-section">
                         <div class="set-section-title">数据</div>
                         <div class="set-row">
@@ -4944,7 +5132,7 @@ case 'textviewer':
                         data[key] = localStorage.getItem(key);
                     }
                 } catch (e) {}
-                const text = JSON.stringify({ app: 'RaccoonOS', version: '6.3.3', exportedAt: new Date().toISOString(), data }, null, 2);
+                const text = JSON.stringify({ app: 'RaccoonOS', version: '6.4.0', exportedAt: new Date().toISOString(), data }, null, 2);
                 try {
                     const blob = new Blob([text], { type: 'application/json' });
                     const a = document.createElement('a');
@@ -7012,6 +7200,20 @@ case 'textviewer':
                         <div class="browser-error-hint" style="font-size:11px; color:#888; max-width:460px; line-height:1.6;">提示：需要登录态的网站，建议用「在浏览器标签页打开」在系统浏览器中访问。</div>
                         <div id="browser-error-url-${id}" style="font-size:12px; color:#666; word-break:break-all; max-width:460px;"></div>
                     </div>
+                    <div id="browser-blocked-${id}" style="display:none; position:absolute; top:94px; left:0; right:0; bottom:0; background:radial-gradient(700px 380px at 50% 0%, rgba(229,72,77,0.16), transparent 62%), #160f11; z-index:6; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:12px; padding:40px; box-sizing:border-box;">
+                        <div class="material-symbols-outlined" style="font-size:56px;color:#ff7b81;">gpp_bad</div>
+                        <div style="font-size:19px;font-weight:600;color:#ffd9db;">已拦截恶意地址</div>
+                        <div style="font-size:13px;color:#c9a6a9;max-width:470px;line-height:1.65;">该地址命中恶意网址/恶意 IP 清单（来自国家网络安全通报中心通报），为避免暴露本机信息，Raccoon 浏览器不会加载它。</div>
+                        <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:2px;">
+                            <span id="browser-blocked-host-${id}" style="font-size:13px;font-weight:600;color:#fff;background:rgba(229,72,77,0.18);border:1px solid rgba(229,72,77,0.4);padding:6px 14px;border-radius:999px;word-break:break-all;"></span>
+                            <span id="browser-blocked-family-${id}" style="font-size:12px;color:#d9b9bb;border:1px solid rgba(255,255,255,0.14);padding:6px 12px;border-radius:999px;"></span>
+                        </div>
+                        <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:6px;">
+                            <button class="browser-blocked-home" style="background:#fff;color:#1b2432;border:none;padding:9px 20px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:500;">返回主页</button>
+                            <button class="browser-blocked-manage" style="background:transparent;color:#e9c3c5;border:1px solid rgba(255,255,255,0.22);padding:9px 20px;border-radius:8px;cursor:pointer;font-size:13px;">管理拦截名单</button>
+                        </div>
+                        <div id="browser-blocked-url-${id}" style="font-size:11.5px;color:#8d7274;word-break:break-all;max-width:470px;margin-top:4px;"></div>
+                    </div>
                     <div id="browser-ext-${id}" style="display:none; flex:1; flex-direction:column; align-items:center; justify-content:center; gap:10px; color:#ccc; text-align:center; padding:30px; box-sizing:border-box;">
                         <span class="material-symbols-outlined" style="font-size:44px;color:#4da3ff;">open_in_new</span>
                         <div style="font-size:15px;">已在系统浏览器的新标签页中打开</div>
@@ -7037,6 +7239,10 @@ case 'textviewer':
                 const errorDiv = content.querySelector(`#browser-error-${id}`);
                 const errorUrlSpan = content.querySelector(`#browser-error-url-${id}`);
                 const extDiv = content.querySelector(`#browser-ext-${id}`);
+                const blockedDiv = content.querySelector(`#browser-blocked-${id}`);
+                const blockedHostEl = content.querySelector(`#browser-blocked-host-${id}`);
+                const blockedFamilyEl = content.querySelector(`#browser-blocked-family-${id}`);
+                const blockedUrlEl = content.querySelector(`#browser-blocked-url-${id}`);
                 const extUrlSpan = content.querySelector(`#browser-ext-url-${id}`);
                 const progress = content.querySelector(`#browser-progress-${id}`);
                 const tipClose = content.querySelector('.browser-tip-close');
@@ -7130,6 +7336,7 @@ case 'textviewer':
                     frame.style.display = 'none';
                     errorDiv.style.display = 'none';
                     extDiv.style.display = 'none';
+                    blockedDiv.style.display = 'none';
                     homeDiv.style.display = 'block';
                     renderQuickLinks();
                     renderRecent();
@@ -7145,12 +7352,59 @@ case 'textviewer':
                     errorUrlSpan.textContent = url || '';
                 };
 
+                const showBlockedPage = (info, url) => {
+                    currentUrl = url;
+                    urlInput.value = url;
+                    try { frame.src = 'about:blank'; } catch (e) {}
+                    frame.style.display = 'none';
+                    homeDiv.style.display = 'none';
+                    errorDiv.style.display = 'none';
+                    extDiv.style.display = 'none';
+                    blockedDiv.style.display = 'flex';
+                    const tipH = (tipBar && tipBar.style.display !== 'none') ? (tipBar.offsetHeight || 0) : 0;
+                    blockedDiv.style.top = (46 + tipH) + 'px';
+                    blockedHostEl.textContent = info && info.host ? info.host : (url || '');
+                    const family = info && info.family ? info.family : '威胁情报';
+                    blockedFamilyEl.textContent = info && info.builtin ? (family + ' · 内置清单') : (family + ' · 手动添加');
+                    blockedUrlEl.textContent = url || '';
+                    win.querySelector('.window-title').innerHTML = '<span class="material-symbols-outlined text-sm">gpp_bad</span> 已拦截';
+                    if (progress) { progress.style.width = '0'; }
+                    this.showToast('已拦截恶意地址：' + (info && info.host ? info.host : url), 'gpp_bad');
+                    try {
+                        this.notifications.unshift({ text: '拦截恶意地址 ' + (info && info.host ? info.host : url), time: new Date().toISOString() });
+                        if (this.notifications.length > 30) this.notifications.pop();
+                        this.notifBadge = (this.notifBadge || 0) + 1;
+                        if (typeof this.updateNotifBadge === 'function') this.updateNotifBadge();
+                        if (typeof this.updateNotifList === 'function') this.updateNotifList();
+                    } catch (e) {}
+                };
+
+                content.querySelector('.browser-blocked-home').addEventListener('click', () => {
+                    stack = [''];
+                    stackIndex = 0;
+                    updateNavButtons();
+                    showHome();
+                });
+                content.querySelector('.browser-blocked-manage').addEventListener('click', () => {
+                    this.openSettingsWindow();
+                    setTimeout(() => {
+                        try {
+                            const setWin = this.windows.find(w => w.appName === 'settings');
+                            const nav = setWin && setWin.element.querySelector('.set-nav-item[data-page="browser"]');
+                            if (nav) nav.click();
+                            const list = document.getElementById('settings-blocklist-list');
+                            if (list && list.scrollIntoView) list.scrollIntoView({ block: 'center' });
+                        } catch (e) {}
+                    }, 260);
+                });
+
                 const applyUrlToFrame = (url) => {
                     currentUrl = url;
                     urlInput.value = url;
                     homeDiv.style.display = 'none';
                     errorDiv.style.display = 'none';
                     extDiv.style.display = 'none';
+                    blockedDiv.style.display = 'none';
                     frame.style.display = 'block';
                     setProgress(25);
                     pendingUrl = url;
@@ -7177,6 +7431,11 @@ case 'textviewer':
 
                 const go = (url, push) => {
                     if (!url) return;
+                    const blockedInfo = this.matchBlocked(url);
+                    if (blockedInfo) {
+                        showBlockedPage(blockedInfo, url);
+                        return;
+                    }
                     if (this.settings.externalOpen) {
                         const nativeOpen = window.__raccoonNativeOpen || window.open;
                         try { nativeOpen.call(window, url, '_blank', 'noopener'); } catch (e) {}
@@ -7184,6 +7443,7 @@ case 'textviewer':
                         urlInput.value = url;
                         homeDiv.style.display = 'none';
                         errorDiv.style.display = 'none';
+                        blockedDiv.style.display = 'none';
                         frame.style.display = 'none';
                         extDiv.style.display = 'flex';
                         extUrlSpan.textContent = url;
@@ -7278,6 +7538,8 @@ case 'textviewer':
                 content.querySelector('.browser-error-external').addEventListener('click', () => {
                     const target = currentUrl || urlInput.value;
                     if (!target) return;
+                    const blockedExternal = this.matchBlocked(target);
+                    if (blockedExternal) { showBlockedPage(blockedExternal, target); return; }
                     const nativeOpen = window.__raccoonNativeOpen || window.open;
                     try { nativeOpen.call(window, target, '_blank', 'noopener'); } catch (e) {}
                 });
@@ -7381,6 +7643,7 @@ case 'textviewer':
                 showHome();
                 updateNavButtons();
                 win._navigate = (u) => navigate(u, true);
+                win._showBlocked = (info, url) => showBlockedPage(info, url);
                 win._openInNewTab = (u) => {
                     const target = u || currentUrl || urlInput.value;
                     if (!target) return;

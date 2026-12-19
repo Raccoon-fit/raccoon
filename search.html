@@ -497,3 +497,616 @@
                 display: none;
             }
         }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.001ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.001ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<header class="top-bar">
+    <a href="#" id="brandHomeBtn" class="brand-mini" aria-label="回到首页">
+        <span class="brand-icon" aria-hidden="true">🦝</span>
+        <span class="brand-name">软软的小窝</span>
+        <span class="brand-badge">lite</span>
+    </a>
+
+    <form id="searchForm" class="search-bar" role="search" autocomplete="off">
+        <svg class="search-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="m20 20-3.2-3.2"></path>
+        </svg>
+        <input type="text" id="globalNavInput" placeholder="搜索或输入网址..." aria-label="搜索或输入网址" maxlength="500" autofocus>
+        <span class="char-count" id="charCount" hidden></span>
+        <button type="submit" id="globalNavBtn" aria-label="搜索或前往">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14"></path>
+                <path d="m13 6 6 6-6 6"></path>
+            </svg>
+        </button>
+    </form>
+
+    <nav class="top-actions" aria-label="快捷入口">
+        <a href="#" id="officialSiteBtn" class="home-link" aria-label="官网">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9"></circle>
+                <path d="M3 12h18"></path>
+                <path d="M12 3c2.5 2.6 4 5.7 4 9s-1.5 6.4-4 9c-2.5-2.6-4-5.7-4-9s1.5-6.4 4-9z"></path>
+            </svg>
+            <span class="link-label">官网</span>
+        </a>
+        <a href="#" id="downloadsBtn" class="home-link" aria-label="查看下载">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3v12"></path>
+                <path d="m7 10 5 5 5-5"></path>
+                <path d="M5 21h14"></path>
+            </svg>
+            <span class="link-label">查看下载</span>
+        </a>
+    </nav>
+</header>
+
+<main class="stage" id="stage">
+    <div class="progress" aria-hidden="true"></div>
+
+    <div class="welcome" id="welcomeScreen">
+        <div class="welcome-inner">
+            <div class="raccoon-badge" aria-hidden="true">🦝</div>
+            <h1>软软的小窝</h1>
+            <p>输入网址直接前往，或输入关键词开始搜索</p>
+            <div class="hint">按 <kbd>/</kbd> 快速聚焦搜索框</div>
+        </div>
+    </div>
+
+    <iframe id="contentFrame" class="browser-frame" src="about:blank" title="网页内容"
+        sandbox="allow-same-origin allow-scripts allow-popups allow-forms allow-downloads allow-modals"
+        allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+        allowfullscreen loading="eager"></iframe>
+</main>
+
+<footer class="micro-footer">
+    <span>🐎 2026 · 奔腾向前</span>
+    <span class="site">RACCOON.FIT</span>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function() {
+    "use strict";
+
+    var MAX_LEN = 500;
+
+    // 外部浏览器：留空 = 系统默认浏览器；如需固定 Edge，改成 'com.microsoft.emmx'
+    var EXTERNAL_BROWSER_PACKAGE = '';
+
+    // 内嵌预检：只把站点根地址发给接口判断，不发送搜索词和具体路径；设为 false 可完全关闭。
+    var FRAMING_API_ENABLED = true;
+    var FRAMING_API = 'https://a2z.tools/public-api/v1/http/framing?url=';
+    var FRAMING_TIMEOUT = 3500;
+    var FRAMING_CACHE_KEY = 'ruanruan-framing-v1';
+    var FRAMING_CACHE_TTL = 6 * 60 * 60 * 1000;
+
+    // 已知拒绝被内嵌的站点，命中后不再请求接口。
+    var KNOWN_UNEMBEDDABLE = [
+        'github.com',
+        'google.com',
+        'youtube.com',
+        'x.com',
+        'twitter.com',
+        'facebook.com',
+        'instagram.com',
+        'linkedin.com',
+        'reddit.com',
+        'steampowered.com',
+        'steamcommunity.com',
+        'steamchina.com',
+        'steamgames.com'
+    ];
+
+    var input = document.getElementById('globalNavInput');
+    var searchForm = document.getElementById('searchForm');
+    var frame = document.getElementById('contentFrame');
+    var stage = document.getElementById('stage');
+    var officialBtn = document.getElementById('officialSiteBtn');
+    var downloadsBtn = document.getElementById('downloadsBtn');
+    var brandHomeBtn = document.getElementById('brandHomeBtn');
+    var charCount = document.getElementById('charCount');
+    var toast = document.getElementById('toast');
+
+    var loadTimer = null;
+    var toastTimer = null;
+    var lastLimitToast = 0;
+    var navSeq = 0;
+    var apiDownUntil = 0;
+
+    function parseUrl(url) {
+        try {
+            return new URL(url, location.href);
+        } catch (e) {
+            return null;
+        }
+    }
+
+    function hostMatches(host, domain) {
+        return host === domain || host.slice(-(domain.length + 1)) === '.' + domain;
+    }
+
+    function normalizeTarget(raw) {
+        var s = raw.trim();
+        if (!s) return null;
+
+        if (/^https?:\/\//i.test(s)) {
+            return s;
+        }
+        // localhost 或 IP + 端口
+        if (/^(?:localhost|\d{1,3}(?:\.\d{1,3}){3})(?::\d+)?(?:[/?#].*)?$/i.test(s)) {
+            return 'http://' + s;
+        }
+        // 形如 example.com 的域名
+        if (/^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)*\.[a-z]{2,}(?::\d+)?(?:[/?#].*)?$/i.test(s)) {
+            return 'https://' + s;
+        }
+        return 'https://www.bing.com/search?q=' + encodeURIComponent(s);
+    }
+
+    function isInternalUrl(url) {
+        var u = parseUrl(url);
+        if (!u || !/^https?:$/i.test(u.protocol)) return false;
+        var host = u.hostname.toLowerCase();
+        if (hostMatches(host, 'raccoon.fit')) return true;
+        var pageHost = location.hostname.toLowerCase();
+        return !!pageHost && hostMatches(host, pageHost);
+    }
+
+    function isPrivateHost(host) {
+        host = host.toLowerCase();
+        return host === 'localhost' ||
+            host === '::1' ||
+            /^127\./.test(host) ||
+            /^10\./.test(host) ||
+            /^192\.168\./.test(host) ||
+            /^172\.(1[6-9]|2\d|3[01])\./.test(host) ||
+            host.slice(-6) === '.local';
+    }
+
+    function isKnownUnembeddable(url) {
+        var u = parseUrl(url);
+        if (!u) return false;
+        var host = u.hostname.toLowerCase();
+        for (var i = 0; i < KNOWN_UNEMBEDDABLE.length; i++) {
+            if (hostMatches(host, KNOWN_UNEMBEDDABLE[i])) return true;
+        }
+        return false;
+    }
+
+    function readFramingCache() {
+        try {
+            var raw = localStorage.getItem(FRAMING_CACHE_KEY);
+            var parsed = raw ? JSON.parse(raw) : {};
+            return parsed && typeof parsed === 'object' ? parsed : {};
+        } catch (e) {
+            return {};
+        }
+    }
+
+    function writeFramingCache(cache) {
+        try {
+            localStorage.setItem(FRAMING_CACHE_KEY, JSON.stringify(cache));
+        } catch (e) {}
+    }
+
+    function cachedFraming(key) {
+        var cache = readFramingCache();
+        var item = cache[key];
+        if (!item) return null;
+        if (typeof item.exp !== 'number' || item.exp <= Date.now()) {
+            delete cache[key];
+            writeFramingCache(cache);
+            return null;
+        }
+        return item.allowed === true;
+    }
+
+    function storeFraming(key, allowed) {
+        var cache = readFramingCache();
+        cache[key] = {
+            allowed: allowed,
+            exp: Date.now() + FRAMING_CACHE_TTL
+        };
+        var keys = Object.keys(cache);
+        if (keys.length > 100) {
+            keys.sort(function(a, b) {
+                return (cache[a].exp || 0) - (cache[b].exp || 0);
+            });
+            while (keys.length > 80) delete cache[keys.shift()];
+        }
+        writeFramingCache(cache);
+    }
+
+    // 判断 CSP frame-ancestors 中某个来源是否允许当前页面作为祖先。
+    function cspSourceAllowsPage(token) {
+        var t = String(token || '').trim().toLowerCase();
+        if (!t) return false;
+        if (t === '*') return true;
+        if (t === "'self'" || t === "'none'") return false;
+        if (/^[a-z][a-z0-9+.-]*:$/.test(t)) {
+            return t === location.protocol.toLowerCase();
+        }
+        var rest = t.replace(/^[a-z][a-z0-9+.-]*:\/\//, '');
+        rest = rest.split('/')[0].replace(/:\d+$/, '');
+        if (!rest) return false;
+        if (rest.charAt(0) === '.') rest = rest.slice(1);
+        if (rest.slice(0, 2) === '*.') {
+            return hostMatches(location.hostname.toLowerCase(), rest.slice(2));
+        }
+        return location.hostname.toLowerCase() === rest;
+    }
+
+    function frameAncestorsAllowsPage(value) {
+        if (value === null || value === undefined) return true;
+        var raw = String(value).trim();
+        if (!raw) return true;
+        var tokens = raw.replace(/[;,]/g, ' ').split(/\s+/);
+        for (var i = 0; i < tokens.length; i++) {
+            if (tokens[i].toLowerCase() === "'none'") return false;
+        }
+        for (var j = 0; j < tokens.length; j++) {
+            if (cspSourceAllowsPage(tokens[j])) return true;
+        }
+        return false;
+    }
+
+    function xFrameOptionsAllowsPage(value) {
+        if (value === null || value === undefined) return true;
+        var v = String(value).trim().toUpperCase();
+        if (!v) return true;
+        if (v.indexOf('DENY') === 0) return false;
+        if (v.indexOf('SAMEORIGIN') === 0) return false;
+        if (v.indexOf('ALLOW-FROM') === 0) {
+            var allowed = v.slice(10).trim().replace(/\/+$/, '').toLowerCase();
+            return allowed === location.origin.toLowerCase();
+        }
+        return true;
+    }
+
+    function parseFramingResponse(data) {
+        if (!data || data.ok === false) return true;
+        var result = data.result;
+        if (!result || result.ok === false) return true;
+        var detail = result.detail;
+        if (!detail || typeof detail !== 'object') return true;
+        var hasFrameAncestors = detail.frameAncestors !== null &&
+            detail.frameAncestors !== undefined &&
+            String(detail.frameAncestors).trim() !== '';
+        if (hasFrameAncestors) {
+            // CSP frame-ancestors 在现代浏览器中优先于 X-Frame-Options。
+            return frameAncestorsAllowsPage(detail.frameAncestors);
+        }
+        return xFrameOptionsAllowsPage(detail.xFrameOptions);
+    }
+
+    async function canFramePage(url) {
+        if (isInternalUrl(url)) return true;
+        if (!/^https?:/i.test(url)) return true;
+        if (isKnownUnembeddable(url)) return false;
+
+        var parsed = parseUrl(url);
+        if (!parsed) return true;
+        if (isPrivateHost(parsed.hostname)) return true;
+
+        var key = parsed.origin;
+        var cached = cachedFraming(key);
+        if (cached !== null) return cached;
+
+        if (!FRAMING_API_ENABLED) return true;
+        if (navigator.onLine === false) return true;
+        if (Date.now() < apiDownUntil) return true;
+        if (typeof fetch !== 'function' || typeof AbortController === 'undefined') return true;
+
+        var controller = new AbortController();
+        var timer = setTimeout(function() {
+            controller.abort();
+        }, FRAMING_TIMEOUT);
+
+        try {
+            var response = await fetch(FRAMING_API + encodeURIComponent(key + '/'), {
+                signal: controller.signal,
+                headers: { 'Accept': 'application/json' }
+            });
+            if (response.status === 429) {
+                apiDownUntil = Date.now() + 5 * 60 * 1000;
+                return true;
+            }
+            if (!response.ok) {
+                apiDownUntil = Date.now() + 60 * 1000;
+                return true;
+            }
+            var data = await response.json();
+            var allowed = parseFramingResponse(data);
+            storeFraming(key, allowed);
+            return allowed;
+        } catch (e) {
+            apiDownUntil = Date.now() + 2 * 60 * 1000;
+            return true;
+        } finally {
+            clearTimeout(timer);
+        }
+    }
+
+    function setLoading(on) {
+        stage.classList.toggle('loading', on);
+        if (on) {
+            clearTimeout(loadTimer);
+            loadTimer = setTimeout(function() {
+                stage.classList.remove('loading');
+            }, 20000);
+        } else {
+            clearTimeout(loadTimer);
+            loadTimer = null;
+        }
+    }
+
+    async function navigateTo(raw) {
+        var url = normalizeTarget(raw || '');
+        if (!url) return;
+
+        var seq = ++navSeq;
+        setLoading(true);
+        var allowed = await canFramePage(url);
+        if (seq !== navSeq) return;
+
+        if (!allowed) {
+            setLoading(false);
+            openExternal(url, '该页面不支持内嵌，已用外部浏览器打开');
+            return;
+        }
+
+        stage.classList.add('has-content');
+        frame.src = url;
+    }
+
+    function buildAndroidIntent(url) {
+        var u = parseUrl(url);
+        if (!u || !/^https?:$/i.test(u.protocol)) return url;
+
+        var scheme = u.protocol.slice(0, -1);
+        var path = u.pathname + u.search;
+        var fallback = encodeURIComponent(u.href);
+
+        return 'intent://' + u.host + path + '#Intent;' +
+            'scheme=' + scheme + ';' +
+            'action=android.intent.action.VIEW;' +
+            'category=android.intent.category.BROWSABLE;' +
+            (EXTERNAL_BROWSER_PACKAGE ? 'package=' + EXTERNAL_BROWSER_PACKAGE + ';' : '') +
+            'S.browser_fallback_url=' + fallback + ';end';
+    }
+
+    // 用外部浏览器打开；宿主 WebView 接管 window.open 时优先让它处理。
+    function openExternal(url, message) {
+        if (!url || !/^https?:/i.test(url)) return;
+        navSeq++;
+
+        var ua = navigator.userAgent || '';
+        var isAndroid = /Android/i.test(ua);
+        var isWebView = /\bwv\b/i.test(ua);
+        var opened = false;
+
+        if (isAndroid && !isWebView) {
+            window.location.href = buildAndroidIntent(url);
+            opened = true;
+        } else {
+            try {
+                opened = !!window.open(url, '_blank');
+            } catch (e) {
+                opened = false;
+            }
+            if (!opened && isAndroid) {
+                window.location.href = buildAndroidIntent(url);
+                opened = true;
+            } else if (!opened) {
+                window.location.href = url;
+                opened = true;
+            }
+        }
+
+        if (opened) {
+            showToast(message || '已用外部浏览器打开');
+        }
+    }
+
+    function goHome() {
+        navSeq++;
+        clearTimeout(loadTimer);
+        loadTimer = null;
+        stage.classList.remove('loading');
+        stage.classList.remove('has-content');
+        frame.src = 'about:blank';
+        input.value = '';
+        updateCharCount();
+        input.focus();
+    }
+
+    function showToast(message) {
+        toast.textContent = message;
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function() {
+            toast.classList.remove('show');
+        }, 1800);
+    }
+
+    function updateCharCount() {
+        var len = input.value.length;
+        if (len > MAX_LEN) {
+            input.value = input.value.slice(0, MAX_LEN);
+            len = MAX_LEN;
+        }
+        if (len >= 450) {
+            charCount.hidden = false;
+            charCount.textContent = len + '/' + MAX_LEN;
+            charCount.classList.toggle('full', len >= MAX_LEN);
+        } else {
+            charCount.hidden = true;
+        }
+    }
+
+    // 站内同源页面里的链接：新窗口 / 站外 / 不能内嵌的链接交给外部浏览器。
+    function handleFrameLink(event) {
+        if (event.defaultPrevented) return;
+        if (event.type === 'click' && event.button !== 0) return;
+        if (event.type === 'auxclick' && event.button !== 1) return;
+
+        var target = event.target;
+        var anchor = target && target.closest ? target.closest('a[href]') : null;
+        if (!anchor) return;
+        if (anchor.hasAttribute('download')) return;
+
+        var hrefAttr = anchor.getAttribute('href') || '';
+        if (/^(?:#|javascript:|mailto:|tel:|sms:|blob:|data:)/i.test(hrefAttr)) return;
+
+        var absUrl;
+        try {
+            absUrl = new URL(anchor.href, anchor.ownerDocument.baseURI).href;
+        } catch (e) {
+            return;
+        }
+        if (!/^https?:/i.test(absUrl)) return;
+
+        var targetAttr = (anchor.getAttribute('target') || '').toLowerCase();
+        var newWindow = targetAttr === '_blank' ||
+            targetAttr === '_top' ||
+            targetAttr === '_parent' ||
+            event.type === 'auxclick' ||
+            event.metaKey ||
+            event.ctrlKey ||
+            event.shiftKey;
+
+        if (newWindow) {
+            event.preventDefault();
+            event.stopPropagation();
+            if (event.stopImmediatePropagation) event.stopImmediatePropagation();
+            openExternal(absUrl);
+            return;
+        }
+
+        if (!isInternalUrl(absUrl)) {
+            event.preventDefault();
+            event.stopPropagation();
+            if (event.stopImmediatePropagation) event.stopImmediatePropagation();
+            navigateTo(absUrl);
+        }
+    }
+
+    function patchFrameWindowOpen() {
+        var doc;
+        var win;
+        try {
+            win = frame.contentWindow;
+            doc = win.document;
+        } catch (e) {
+            return;
+        }
+        if (!win || !doc) return;
+
+        try {
+            win.open = function(url) {
+                if (!url) return null;
+                var absUrl;
+                try {
+                    absUrl = new URL(String(url), doc.baseURI).href;
+                } catch (e) {
+                    return null;
+                }
+                if (/^https?:/i.test(absUrl)) {
+                    openExternal(absUrl);
+                }
+                return null;
+            };
+        } catch (e) {}
+    }
+
+    function hookFrameContent() {
+        var doc;
+        try {
+            doc = frame.contentDocument;
+        } catch (e) {
+            return;
+        }
+        if (!doc) return;
+
+        doc.addEventListener('click', handleFrameLink, true);
+        doc.addEventListener('auxclick', handleFrameLink, true);
+        patchFrameWindowOpen();
+    }
+
+    // 搜索 / 前往
+    searchForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        if (!input.value.trim()) {
+            input.focus();
+            return;
+        }
+        navigateTo(input.value);
+    });
+
+    input.addEventListener('input', function() {
+        updateCharCount();
+        if (input.value.length >= MAX_LEN) {
+            var now = Date.now();
+            if (now - lastLimitToast > 1500) {
+                lastLimitToast = now;
+                showToast('已达到 ' + MAX_LEN + ' 字符上限');
+            }
+        }
+    });
+
+    input.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && input.value) {
+            input.value = '';
+            updateCharCount();
+        }
+    });
+
+    // 快捷键 "/" 聚焦搜索框
+    document.addEventListener('keydown', function(e) {
+        if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
+        var t = e.target;
+        var editable = t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable);
+        if (editable) return;
+        e.preventDefault();
+        input.focus();
+        input.select();
+    });
+
+    // 官网 / 下载 / 回到首页
+    officialBtn.addEventListener('click', function(e) {
+        e.preventDefault();
+        navigateTo('https://raccoon.fit');
+    });
+
+    downloadsBtn.addEventListener('click', function(e) {
+        e.preventDefault();
+        window.location.href = 'opendownloads:';
+    });
+
+    brandHomeBtn.addEventListener('click', function(e) {
+        e.preventDefault();
+        goHome();
+    });
+
+    frame.addEventListener('load', function() {
+        hookFrameContent();
+        setLoading(false);
+    });
+})();
+</script>
+</body>
+</html>

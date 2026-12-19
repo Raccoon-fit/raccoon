@@ -2,36 +2,33 @@
 <html lang="zh-CN">
 <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>软软的小窝 · 极简主页</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;500;600&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg: #e8e0d8;
-            --bg-soft: #f5efe8;
+            --bg: #e9e1d7;
+            --bg-soft: #f7f1ea;
+            --surface: #fffdf9;
             --orange: #f4966e;
             --orange-deep: #e07a50;
             --orange-pale: #fff1e8;
             --text-dark: #2c2416;
             --text-mid: #5c4a38;
             --text-light: #8a7560;
-            --white: #ffffff;
-            --glass: rgba(255, 255, 255, 0.55);
-            --glass-hover: rgba(255, 255, 255, 0.78);
-            --border-soft: rgba(180, 160, 140, 0.25);
+            --glass: rgba(255, 255, 255, 0.58);
+            --glass-hover: rgba(255, 255, 255, 0.88);
+            --border-soft: rgba(180, 160, 140, 0.24);
             --shadow-sm: 0 1px 3px rgba(80, 50, 30, 0.06);
-            --shadow-md: 0 4px 16px rgba(80, 50, 30, 0.10);
-            --shadow-lg: 0 12px 36px rgba(60, 30, 10, 0.16);
-            --shadow-glow: 0 0 0 6px rgba(244, 150, 110, 0.10);
-            --radius-sm: 14px;
-            --radius-md: 22px;
-            --radius-lg: 28px;
-            --radius-xl: 40px;
-            --transition-fast: 0.18s cubic-bezier(0.4, 0, 0.2, 1);
-            --transition-smooth: 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+            --shadow-md: 0 6px 20px rgba(80, 50, 30, 0.10);
+            --shadow-lg: 0 18px 48px rgba(60, 30, 10, 0.18);
+            --radius-pill: 999px;
+            --ease: 0.22s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
-        * {
+        *,
+        *::before,
+        *::after {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
@@ -40,32 +37,46 @@
         html,
         body {
             height: 100%;
-            background: var(--bg);
-            font-family: 'Inter', 'Noto Sans SC', system-ui, sans-serif;
+        }
+
+        body {
+            height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            background:
+                radial-gradient(ellipse at 15% 5%, rgba(255, 212, 184, 0.55) 0%, transparent 55%),
+                radial-gradient(ellipse at 85% 70%, rgba(243, 201, 170, 0.45) 0%, transparent 55%),
+                var(--bg);
+            font-family: 'Inter', 'Noto Sans SC', system-ui, -apple-system, sans-serif;
             color: var(--text-dark);
             overflow: hidden;
             -webkit-font-smoothing: antialiased;
             -moz-osx-font-smoothing: grayscale;
         }
 
-        body {
-            display: flex;
-            flex-direction: column;
-            background:
-                radial-gradient(ellipse at 20% 10%, rgba(255, 210, 180, 0.35) 0%, transparent 55%),
-                radial-gradient(ellipse at 75% 60%, rgba(240, 200, 170, 0.28) 0%, transparent 50%),
-                radial-gradient(ellipse at 50% 90%, rgba(220, 190, 160, 0.22) 0%, transparent 50%),
-                var(--bg);
+        [hidden] {
+            display: none !important;
         }
 
+        ::selection {
+            background: rgba(244, 150, 110, 0.30);
+        }
+
+        :focus-visible {
+            outline: 2px solid var(--orange);
+            outline-offset: 2px;
+            border-radius: 10px;
+        }
+
+        /* ---------- 顶栏 ---------- */
         .top-bar {
             display: flex;
             align-items: center;
             gap: 14px;
             padding: 12px 20px;
             background: var(--glass);
-            backdrop-filter: blur(18px);
-            -webkit-backdrop-filter: blur(18px);
+            backdrop-filter: blur(18px) saturate(1.2);
+            -webkit-backdrop-filter: blur(18px) saturate(1.2);
             border-bottom: 1px solid var(--border-soft);
             flex-shrink: 0;
             position: relative;
@@ -74,553 +85,415 @@
         }
 
         .brand-mini {
-            font-weight: 700;
-            font-size: 1.35rem;
-            color: #3d3025;
-            white-space: nowrap;
             display: flex;
             align-items: center;
-            gap: 6px;
+            gap: 7px;
+            font-size: 1.25rem;
+            font-weight: 700;
             letter-spacing: -0.01em;
+            color: #3d3025;
+            text-decoration: none;
+            white-space: nowrap;
             flex-shrink: 0;
+            border-radius: 12px;
+            padding: 4px 6px;
+            margin: -4px -6px;
+            transition: background var(--ease);
         }
-        .brand-mini .brand-icon {
+        .brand-mini:hover {
+            background: rgba(255, 255, 255, 0.45);
+        }
+        .brand-icon {
             font-size: 1.5rem;
             line-height: 1;
             filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.10));
         }
-        .brand-mini .brand-badge {
-            background: var(--orange);
+        .brand-badge {
+            background: linear-gradient(135deg, #f7a57f, #e8825a);
             color: #fff;
-            font-size: 0.75rem;
+            font-size: 0.68rem;
             font-weight: 600;
-            padding: 3px 10px;
-            border-radius: 30px;
-            letter-spacing: 0.02em;
-            box-shadow: 0 2px 8px rgba(244, 150, 110, 0.30);
+            letter-spacing: 0.04em;
+            padding: 3px 9px;
+            border-radius: var(--radius-pill);
+            line-height: 1.35;
+            box-shadow: 0 2px 8px rgba(244, 150, 110, 0.32);
         }
 
+        /* ---------- 搜索栏 ---------- */
         .search-bar {
             flex: 1;
             display: flex;
             align-items: center;
-            background: var(--white);
-            border: 2px solid transparent;
-            border-radius: var(--radius-xl);
-            padding: 3px 3px 3px 20px;
-            box-shadow: var(--shadow-md), 0 0 0 0 rgba(244, 150, 110, 0);
-            transition: all var(--transition-smooth);
-            position: relative;
+            gap: 6px;
             min-width: 0;
-            max-width: 580px;
+            max-width: 620px;
             margin: 0 auto;
+            padding: 5px 5px 5px 18px;
+            background: var(--surface);
+            border: 1.5px solid transparent;
+            border-radius: var(--radius-pill);
+            box-shadow: var(--shadow-sm), 0 2px 10px rgba(80, 50, 30, 0.04);
+            transition: border-color var(--ease), box-shadow var(--ease), background var(--ease);
         }
         .search-bar:hover {
-            box-shadow: var(--shadow-md), 0 0 0 5px rgba(244, 150, 110, 0.05);
-            border-color: rgba(244, 150, 110, 0.20);
+            border-color: rgba(244, 150, 110, 0.28);
         }
         .search-bar:focus-within {
             border-color: var(--orange);
-            box-shadow: var(--shadow-md), var(--shadow-glow);
-            background: #fffdfb;
+            background: #fffefc;
+            box-shadow: 0 6px 24px rgba(244, 150, 110, 0.18), 0 0 0 4px rgba(244, 150, 110, 0.10);
         }
-        .search-bar .search-icon-svg {
+        .search-icon-svg {
             flex-shrink: 0;
-            width: 20px;
-            height: 20px;
+            width: 19px;
+            height: 19px;
             color: #b8a590;
-            transition: color var(--transition-fast);
-            margin-right: 4px;
+            transition: color var(--ease);
         }
         .search-bar:focus-within .search-icon-svg {
             color: var(--orange);
         }
         .search-bar input {
             flex: 1;
-            background: transparent;
-            border: none;
-            outline: none;
-            font-size: 1rem;
-            padding: 13px 6px 13px 0;
-            color: #1a1a1a;
-            font-weight: 500;
             min-width: 0;
+            border: 0;
+            outline: 0;
+            background: transparent;
+            font: inherit;
+            font-size: 1rem;
+            font-weight: 500;
             letter-spacing: 0.01em;
-            font-family: inherit;
+            color: #1a1a1a;
+            padding: 10px 2px;
         }
         .search-bar input::placeholder {
             color: #c4b5a2;
             font-weight: 400;
-            font-size: 0.95rem;
+            font-size: 0.94rem;
             letter-spacing: 0.02em;
+        }
+        .char-count {
+            flex-shrink: 0;
+            font-size: 11px;
+            color: var(--text-light);
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+            transition: color var(--ease);
+        }
+        .char-count.full {
+            color: #d9534f;
+            font-weight: 600;
         }
         .search-bar button {
             flex-shrink: 0;
-            background: var(--orange);
-            border: none;
+            width: 40px;
+            height: 40px;
+            display: grid;
+            place-items: center;
+            border: 0;
             border-radius: 50%;
-            width: 48px;
-            height: 48px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
             cursor: pointer;
-            color: white;
-            transition: all var(--transition-fast);
-            box-shadow: 0 3px 10px rgba(244, 150, 110, 0.30);
-            position: relative;
-            overflow: hidden;
+            color: #fff;
+            background: linear-gradient(135deg, #f7a57f, #e8825a);
+            box-shadow: 0 4px 12px rgba(224, 122, 80, 0.32);
+            transition: transform var(--ease), box-shadow var(--ease), filter var(--ease);
         }
         .search-bar button:hover {
-            background: var(--orange-deep);
-            box-shadow: 0 5px 18px rgba(224, 122, 80, 0.38);
-            transform: scale(1.04);
+            filter: brightness(1.03);
+            transform: translateY(-1px) scale(1.04);
+            box-shadow: 0 7px 18px rgba(224, 122, 80, 0.40);
         }
         .search-bar button:active {
-            transform: scale(0.96);
+            transform: scale(0.95);
             box-shadow: 0 2px 6px rgba(224, 122, 80, 0.28);
-            transition: all 0.08s;
+            transition-duration: 0.08s;
         }
         .search-bar button svg {
-            width: 22px;
-            height: 22px;
-            transition: transform var(--transition-fast);
+            width: 19px;
+            height: 19px;
+            transition: transform var(--ease);
         }
         .search-bar button:hover svg {
             transform: translateX(1px);
         }
 
-        .search-bar button::after {
-            content: '';
-            position: absolute;
-            inset: 0;
-            border-radius: 50%;
-            background: rgba(255, 255, 255, 0.25);
-            opacity: 0;
-            transform: scale(0.5);
-            transition: all 0.4s ease-out;
-            pointer-events: none;
-        }
-        .search-bar button:active::after {
-            opacity: 1;
-            transform: scale(2.2);
-            transition: all 0s;
-        }
-
+        /* ---------- 右上角按钮 ---------- */
         .top-actions {
             display: flex;
             gap: 8px;
             flex-shrink: 0;
         }
         .home-link {
-            background: var(--glass);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-            border: 1px solid rgba(200, 175, 150, 0.35);
-            color: #4a3828;
-            font-weight: 600;
-            padding: 10px 18px;
-            border-radius: var(--radius-xl);
-            text-decoration: none;
-            display: flex;
+            display: inline-flex;
             align-items: center;
             gap: 7px;
-            transition: all var(--transition-fast);
-            font-size: 0.9rem;
+            padding: 9px 15px;
+            background: var(--glass);
+            border: 1px solid var(--border-soft);
+            border-radius: var(--radius-pill);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            color: #4a3828;
+            font-size: 0.88rem;
+            font-weight: 600;
             letter-spacing: 0.01em;
+            text-decoration: none;
             white-space: nowrap;
             box-shadow: var(--shadow-sm);
+            transition: background var(--ease), border-color var(--ease), box-shadow var(--ease), transform var(--ease), color var(--ease);
+        }
+        .home-link svg {
+            flex-shrink: 0;
+            width: 16px;
+            height: 16px;
         }
         .home-link:hover {
             background: var(--glass-hover);
             border-color: var(--orange);
-            box-shadow: var(--shadow-md), 0 0 0 4px rgba(244, 150, 110, 0.06);
             color: #2c1f10;
             transform: translateY(-1px);
+            box-shadow: var(--shadow-md);
         }
         .home-link:active {
             transform: scale(0.97);
-            transition: all 0.08s;
-        }
-        .home-link .link-icon {
-            font-size: 1.15rem;
-            line-height: 1;
+            transition-duration: 0.08s;
         }
 
-        .browser-frame {
+        /* ---------- 内容区 ---------- */
+        .stage {
+            position: relative;
             flex: 1;
-            width: 100%;
-            border: none;
-            background: #fef9f0;
+            min-height: 0;
+            background: var(--bg-soft);
         }
-
-        .micro-footer {
-            flex-shrink: 0;
-            font-size: 11px;
-            padding: 6px 12px;
-            color: #2c5778;
-            border-top: 1px solid rgba(0, 0, 0, 0.05);
-            display: flex;
-            justify-content: space-between;
-            opacity: 0.8;
-        }
-
-        .ad-modal-overlay {
-            position: fixed;
+        .browser-frame {
+            position: absolute;
             inset: 0;
-            background: rgba(0, 0, 0, 0.35);
-            backdrop-filter: blur(3px);
+            display: block;
+            width: 100%;
+            height: 100%;
+            border: 0;
+            background: var(--surface);
+        }
+
+        /* ---------- 加载进度条 ---------- */
+        .progress {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 5;
+            height: 3px;
+            overflow: hidden;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s;
+        }
+        .stage.loading .progress {
+            opacity: 1;
+        }
+        .progress::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 40%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, var(--orange), var(--orange-deep), transparent);
+            animation: progressSlide 1.15s ease-in-out infinite;
+        }
+        @keyframes progressSlide {
+            from { transform: translateX(-110%); }
+            to { transform: translateX(360%); }
+        }
+
+        /* ---------- 欢迎页 ---------- */
+        .welcome {
+            position: absolute;
+            inset: 0;
+            z-index: 3;
             display: flex;
             align-items: center;
             justify-content: center;
-            z-index: 9999;
-            visibility: hidden;
+            padding: 32px 20px;
+            background:
+                radial-gradient(circle at 50% 32%, rgba(255, 228, 208, 0.90) 0%, rgba(247, 241, 234, 0) 62%),
+                var(--bg-soft);
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+        .stage.has-content .welcome {
             opacity: 0;
-            transition: opacity 0.2s, visibility 0.2s;
+            visibility: hidden;
+            pointer-events: none;
         }
-        .ad-modal-overlay.show {
-            visibility: visible;
-            opacity: 1;
+        .welcome-inner {
+            max-width: 440px;
+            text-align: center;
+            animation: rise 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both;
         }
-        .ad-window {
-            width: 420px;
-            max-width: 92vw;
-            background: #f3f3f3;
-            border-radius: 8px;
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25), 0 6px 12px rgba(0, 0, 0, 0.2);
-            border: 1px solid rgba(200, 200, 200, 0.5);
-            overflow: hidden;
-            animation: modalFade 0.2s;
+        .raccoon-badge {
+            width: 88px;
+            height: 88px;
+            margin: 0 auto 20px;
+            display: grid;
+            place-items: center;
+            font-size: 46px;
+            background: linear-gradient(160deg, #ffffff, #fdf3e9);
+            border-radius: 30px;
+            box-shadow: 0 16px 36px rgba(190, 140, 100, 0.22), inset 0 0 0 1px rgba(255, 255, 255, 0.90);
+            animation: float 5s ease-in-out infinite;
         }
-        @keyframes modalFade {
-            from { transform: scale(0.96); opacity: 0.7; }
-            to { transform: scale(1); opacity: 1; }
+        .welcome h1 {
+            font-size: 1.55rem;
+            font-weight: 700;
+            letter-spacing: 0.01em;
+            color: #3d3025;
         }
-        .win-titlebar {
-            background: #ffffff;
-            padding: 12px 16px;
+        .welcome p {
+            margin-top: 10px;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            color: var(--text-mid);
+        }
+        .hint {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 18px;
+            padding: 6px 14px;
+            font-size: 0.80rem;
+            color: var(--text-light);
+            background: rgba(255, 255, 255, 0.55);
+            border: 1px solid var(--border-soft);
+            border-radius: var(--radius-pill);
+        }
+        kbd {
+            display: inline-grid;
+            place-items: center;
+            min-width: 20px;
+            height: 20px;
+            padding: 0 5px;
+            font-family: inherit;
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: var(--text-mid);
+            background: #fff;
+            border: 1px solid rgba(180, 160, 140, 0.35);
+            border-bottom-width: 2px;
+            border-radius: 6px;
+        }
+        @keyframes rise {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        /* ---------- 底栏 ---------- */
+        .micro-footer {
+            flex-shrink: 0;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            border-bottom: 1px solid #e0e0e0;
-        }
-        .win-titlebar h3 {
-            font-weight: 600;
-            font-size: 1.05rem;
-            color: #1e1e1e;
-            letter-spacing: -0.01em;
-        }
-        .win-close-btn {
-            background: none;
-            border: none;
-            font-size: 22px;
-            line-height: 1;
-            cursor: pointer;
-            color: #5a5a5a;
-            padding: 0 6px;
-            transition: color 0.1s;
-            font-weight: 400;
-        }
-        .win-close-btn:hover {
-            color: #c42b1c;
-            background: #f0f0f0;
-            border-radius: 4px;
-        }
-        .ad-content {
-            padding: 24px 22px 20px;
-            background: #fafafa;
-        }
-        .ad-message {
-            font-size: 1rem;
-            color: #1f1f1f;
-            margin-bottom: 22px;
-            line-height: 1.5;
-            background: #fff3e9;
-            padding: 14px 16px;
-            border-radius: 10px;
-            border-left: 5px solid #FF7F50;
-        }
-        .ad-actions {
-            display: flex;
-            flex-direction: column;
             gap: 12px;
+            padding: 7px 16px;
+            font-size: 11px;
+            letter-spacing: 0.03em;
+            color: var(--text-light);
+            background: var(--glass);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-top: 1px solid var(--border-soft);
         }
-        .btn-primary-ad {
-            background: #0078d4;
-            border: 1px solid #0060b0;
-            color: white;
+        .micro-footer .site {
+            color: var(--text-mid);
             font-weight: 600;
-            padding: 12px 16px;
-            border-radius: 6px;
-            font-size: 1rem;
-            cursor: pointer;
-            transition: background 0.1s;
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-            border: none;
-            width: 100%;
+            letter-spacing: 0.08em;
         }
-        .btn-primary-ad:hover {
-            background: #106ebe;
-        }
-        .btn-secondary-ad {
-            background: #e1e1e1;
-            border: 1px solid #adadad;
-            color: #1e1e1e;
-            font-weight: 500;
-            padding: 10px 16px;
-            border-radius: 6px;
-            font-size: 0.95rem;
-            cursor: pointer;
-            transition: background 0.1s;
-            width: 100%;
-        }
-        .btn-secondary-ad:hover {
-            background: #d3d3d3;
-        }
-        .feedback-note {
-            margin-top: 12px;
+
+        /* ---------- 提示浮层 ---------- */
+        .toast {
+            position: fixed;
+            left: 50%;
+            bottom: 46px;
+            z-index: 50;
+            padding: 10px 18px;
             font-size: 0.85rem;
-            color: #5e5e5e;
-            text-align: center;
+            color: #fff;
+            background: rgba(44, 36, 22, 0.90);
+            border-radius: var(--radius-pill);
+            box-shadow: var(--shadow-lg);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            opacity: 0;
+            pointer-events: none;
+            transform: translate(-50%, 12px);
+            transition: opacity 0.25s ease, transform 0.25s ease;
         }
-        .feedback-note button {
-            background: none;
-            border: none;
-            color: #0078d4;
-            text-decoration: underline;
-            cursor: pointer;
-            font-weight: 500;
-            padding: 4px 6px;
+        .toast.show {
+            opacity: 1;
+            transform: translate(-50%, 0);
         }
-        .feedback-note button:hover {
-            color: #004e8c;
+
+        /* ---------- 响应式 ---------- */
+        @media (max-width: 860px) {
+            .top-bar {
+                flex-wrap: wrap;
+                gap: 10px;
+                padding: 10px 14px;
+            }
+            .search-bar {
+                order: 3;
+                flex-basis: 100%;
+                max-width: none;
+                margin: 0;
+            }
+            .top-actions {
+                margin-left: auto;
+            }
         }
 
         @media (max-width: 560px) {
-            .top-bar { padding: 8px 12px; gap: 8px; }
-            .brand-mini span { display: none; }
-            .home-link span:last-child { display: none; }
-            .home-link { padding: 8px 12px; }
-            .search-bar button { width: 46px; height: 42px; }
-        }
-    </style>
-</head>
-<body>
-
-<div class="top-bar">
-    <div class="brand-mini">🦝 软软的小窝<span>lite</span></div>
-    <div class="search-bar">
-        <input type="text" id="globalNavInput" placeholder="在此键入要搜索或浏览的内容..." autofocus maxlength="500">
-        <button id="globalNavBtn" aria-label="搜索/前往">→</button>
-    </div>
-    <div class="top-actions">
-        <a href="#" id="officialSiteBtn" class="home-link">官网</a>
-        <a href="#" id="downloadsBtn" class="home-link">查看下载</a>
-    </div>
-</div>
-
-<iframe id="contentFrame" class="browser-frame" src="about:blank"
-    sandbox="allow-same-origin allow-scripts allow-popups allow-forms allow-downloads allow-modals"
-    allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture"
-    loading="eager"></iframe>
-
-<div class="micro-footer">
-    <span>🐎 丙午马年 · 奔腾向前</span>
-    <span>RACCOON.FIT</span>
-</div>
-
-<div class="ad-modal-overlay" id="adModalOverlay">
-    <div class="ad-window">
-        <div class="win-titlebar">
-            <h3>【广告】欢迎体验 [黄小仙讨封] 网页小游戏</h3>
-            <button class="win-close-btn" id="closeAdModalBtn" aria-label="关闭">✕</button>
-        </div>
-        <div class="ad-content">
-            <div class="ad-message">
-                🦊 500年修为一念之间 · 讨封奇遇<br>
-                <span style="font-size:0.9rem; opacity:0.8;">点击下方按钮即刻游玩</span>
-            </div>
-            <div class="ad-actions">
-                <button class="btn-primary-ad" id="playGameBtn">🎮 点我查看 · 黄小仙讨封</button>
-                <div class="feedback-note">
-                    如有意见请点击下方按钮进行反馈<br>
-                    <button id="feedbackAdBtn">📬 意见反馈 (内嵌打开)</button>
-                </div>
-            </div>
-            <p style="font-size:0.75rem; margin-top: 16px; color:#7a7a7a; text-align:center;">
-                点击右上角 ✕ 关闭广告 · 本次会话不再弹出
-            </p>
-        </div>
-    </div>
-</div>
-
-<script>
-(function() {
-    "use strict";
-
-    const GAME_URL = 'http://raccoon.fit/game/%E9%BB%84%E5%B0%8F%E4%BB%99%E8%AE%A8%E5%B0%81.html';
-    const FEEDBACK_URL = 'http://raccoon.fit/%E5%8F%8D%E9%A6%88';
-
-    const input = document.getElementById('globalNavInput');
-    const searchBtn = document.getElementById('globalNavBtn');
-    const frame = document.getElementById('contentFrame');
-    const officialBtn = document.getElementById('officialSiteBtn');
-    const downloadsBtn = document.getElementById('downloadsBtn');
-
-    const overlay = document.getElementById('adModalOverlay');
-    const closeAdBtn = document.getElementById('closeAdModalBtn');
-    const playGameBtn = document.getElementById('playGameBtn');
-    const feedbackBtn = document.getElementById('feedbackAdBtn');
-
-    let hasAdBeenShown = false;
-    let isAdModalOpen = false;
-    let adTimer = null;
-    let lastLengthWarningTime = 0;
-
-    function navigateToUrl(url) {
-        if (!url) return;
-        let finalUrl = url;
-        if (!/^https?:\/\//i.test(finalUrl) && /^[a-z0-9.-]+\.[a-z]{2,}/i.test(finalUrl)) {
-            finalUrl = 'https://' + finalUrl;
-        }
-        if (frame) {
-            frame.src = finalUrl;
-        }
-    }
-
-    function performSearchNavigation(rawInput) {
-        let s = rawInput.trim();
-        if (!s) return;
-        let targetUrl;
-        if (/^https?:\/\//i.test(s)) {
-            targetUrl = s;
-        } else if (/^[a-z0-9.-]+\.[a-z]{2,}/i.test(s)) {
-            targetUrl = 'https://' + s;
-        } else {
-            targetUrl = 'https://bing.com/?q=' + encodeURIComponent(s);
-        }
-        if (isAdModalOpen) hideAdModal();
-        navigateToUrl(targetUrl);
-    }
-
-    function showAdModal() {
-        if (!overlay || hasAdBeenShown || isAdModalOpen) return;
-        overlay.classList.add('show');
-        isAdModalOpen = true;
-        hasAdBeenShown = true;
-    }
-
-    function hideAdModal() {
-        if (!overlay) return;
-        overlay.classList.remove('show');
-        isAdModalOpen = false;
-    }
-
-    function openInFrameAndCloseAd(url) {
-        if (!url) return;
-        hideAdModal();
-        navigateToUrl(url);
-    }
-
-    function scheduleAdPopup() {
-        if (adTimer) clearTimeout(adTimer);
-        adTimer = setTimeout(() => {
-            if (!hasAdBeenShown && !isAdModalOpen) {
-                showAdModal();
+            .top-bar {
+                padding: 9px 12px;
             }
-            adTimer = null;
-        }, 30000);
-    }
-
-    function enforceInputLimitAndWarn() {
-        if (!input) return;
-        input.addEventListener('input', function(e) {
-            let currentLen = this.value.length;
-            if (currentLen > 500) {
-                this.value = this.value.slice(0, 500);
-                currentLen = 500;
+            .brand-mini {
+                font-size: 1.12rem;
             }
-            if (currentLen === 500) {
-                const now = Date.now();
-                if (now - lastLengthWarningTime > 1500) {
-                    lastLengthWarningTime = now;
-                    alert('⚠️ 已达到500字符上限，无法继续输入');
-                }
+            .brand-icon {
+                font-size: 1.32rem;
             }
-        });
-    }
-
-    if (searchBtn) {
-        searchBtn.addEventListener('click', () => {
-            performSearchNavigation(input.value);
-        });
-    }
-
-    if (input) {
-        input.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter') {
-                e.preventDefault();
-                performSearchNavigation(input.value);
+            .home-link {
+                gap: 0;
+                padding: 9px 10px;
             }
-        });
-        enforceInputLimitAndWarn();
-    }
-
-    if (officialBtn) {
-        officialBtn.addEventListener('click', (e) => {
-            e.preventDefault();
-            if (isAdModalOpen) hideAdModal();
-            navigateToUrl('https://raccoon.fit');
-        });
-    }
-
-    if (downloadsBtn) {
-        downloadsBtn.addEventListener('click', (e) => {
-            e.preventDefault();
-            if (isAdModalOpen) hideAdModal();
-            window.location.href = 'opendownloads:';
-        });
-    }
-
-    if (closeAdBtn) {
-        closeAdBtn.addEventListener('click', () => {
-            hideAdModal();
-        });
-    }
-
-    if (playGameBtn) {
-        playGameBtn.addEventListener('click', () => {
-            openInFrameAndCloseAd(GAME_URL);
-        });
-    }
-
-    if (feedbackBtn) {
-        feedbackBtn.addEventListener('click', () => {
-            openInFrameAndCloseAd(FEEDBACK_URL);
-        });
-    }
-
-    if (overlay) {
-        overlay.addEventListener('click', (e) => {
-            if (e.target === overlay) {
-                e.stopPropagation();
+            .home-link .link-label {
+                display: none;
             }
-        });
-    }
-
-    document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && isAdModalOpen) {
-            e.preventDefault();
-            return false;
+            .search-bar {
+                gap: 4px;
+                padding: 4px 4px 4px 14px;
+            }
+            .micro-footer {
+                padding: 6px 12px;
+                font-size: 10px;
+            }
+            .welcome h1 {
+                font-size: 1.35rem;
+            }
+            .raccoon-badge {
+                width: 76px;
+                height: 76px;
+                margin-bottom: 16px;
+                font-size: 40px;
+            }
         }
-    });
 
-    scheduleAdPopup();
-
-    window.addEventListener('beforeunload', () => {
-        if (adTimer) clearTimeout(adTimer);
-    });
-})();
-</script>
-</body>
-</html>
+        @media (hover: none) {
+            .hint {
+                display: none;
+            }
+        }

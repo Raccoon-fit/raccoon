@@ -44,8 +44,9 @@
             display: flex;
             flex-direction: column;
             background:
-                radial-gradient(ellipse at 15% 5%, rgba(255, 212, 184, 0.55) 0%, transparent 55%),
-                radial-gradient(ellipse at 85% 70%, rgba(243, 201, 170, 0.45) 0%, transparent 55%),
+                radial-gradient(ellipse 80% 50% at 12% 8%, rgba(255, 214, 186, 0.62) 0%, transparent 58%),
+                radial-gradient(ellipse 70% 55% at 88% 72%, rgba(246, 205, 174, 0.52) 0%, transparent 60%),
+                radial-gradient(ellipse 60% 40% at 50% 100%, rgba(255, 235, 220, 0.40) 0%, transparent 70%),
                 var(--bg);
             font-family: 'Inter', 'Noto Sans SC', system-ui, -apple-system, sans-serif;
             color: var(--text-dark);
@@ -75,13 +76,13 @@
             gap: 14px;
             padding: 12px 20px;
             background: var(--glass);
-            backdrop-filter: blur(18px) saturate(1.2);
-            -webkit-backdrop-filter: blur(18px) saturate(1.2);
+            backdrop-filter: blur(22px) saturate(1.3);
+            -webkit-backdrop-filter: blur(22px) saturate(1.3);
             border-bottom: 1px solid var(--border-soft);
             flex-shrink: 0;
             position: relative;
             z-index: 10;
-            box-shadow: var(--shadow-sm);
+            box-shadow: 0 1px 2px rgba(80, 50, 30, 0.04), 0 4px 16px rgba(80, 50, 30, 0.05);
         }
 
         .brand-mini {
@@ -131,18 +132,19 @@
             margin: 0 auto;
             padding: 5px 5px 5px 18px;
             background: var(--surface);
-            border: 1.5px solid transparent;
+            border: 1.5px solid rgba(180, 160, 140, 0.16);
             border-radius: var(--radius-pill);
-            box-shadow: var(--shadow-sm), 0 2px 10px rgba(80, 50, 30, 0.04);
+            box-shadow: 0 1px 3px rgba(80, 50, 30, 0.05), 0 3px 12px rgba(80, 50, 30, 0.04);
             transition: border-color var(--ease), box-shadow var(--ease), background var(--ease);
         }
         .search-bar:hover {
-            border-color: rgba(244, 150, 110, 0.28);
+            border-color: rgba(244, 150, 110, 0.32);
+            box-shadow: 0 2px 6px rgba(80, 50, 30, 0.06), 0 4px 16px rgba(80, 50, 30, 0.05);
         }
         .search-bar:focus-within {
             border-color: var(--orange);
             background: #fffefc;
-            box-shadow: 0 6px 24px rgba(244, 150, 110, 0.18), 0 0 0 4px rgba(244, 150, 110, 0.10);
+            box-shadow: 0 8px 28px rgba(244, 150, 110, 0.22), 0 0 0 4px rgba(244, 150, 110, 0.12);
         }
         .search-icon-svg {
             flex-shrink: 0;
@@ -196,13 +198,13 @@
             cursor: pointer;
             color: #fff;
             background: linear-gradient(135deg, #f7a57f, #e8825a);
-            box-shadow: 0 4px 12px rgba(224, 122, 80, 0.32);
+            box-shadow: 0 4px 12px rgba(224, 122, 80, 0.34);
             transition: transform var(--ease), box-shadow var(--ease), filter var(--ease);
         }
         .search-bar button:hover {
-            filter: brightness(1.03);
+            filter: brightness(1.04);
             transform: translateY(-1px) scale(1.04);
-            box-shadow: 0 7px 18px rgba(224, 122, 80, 0.40);
+            box-shadow: 0 8px 20px rgba(224, 122, 80, 0.44);
         }
         .search-bar button:active {
             transform: scale(0.95);
@@ -308,7 +310,7 @@
             to { transform: translateX(360%); }
         }
 
-        /* ---------- 欢迎页 ---------- */
+        /* ---------- 欢迎页（已删除中间图标与名称） ---------- */
         .welcome {
             position: absolute;
             inset: 0;
@@ -318,7 +320,8 @@
             justify-content: center;
             padding: 32px 20px;
             background:
-                radial-gradient(circle at 50% 32%, rgba(255, 228, 208, 0.90) 0%, rgba(247, 241, 234, 0) 62%),
+                radial-gradient(circle at 50% 38%, rgba(255, 232, 214, 0.92) 0%, rgba(247, 241, 234, 0) 60%),
+                radial-gradient(circle at 50% 60%, rgba(255, 218, 192, 0.35) 0%, rgba(247, 241, 234, 0) 55%),
                 var(--bg-soft);
             transition: opacity 0.3s ease, visibility 0.3s ease;
         }
@@ -328,45 +331,36 @@
             pointer-events: none;
         }
         .welcome-inner {
-            max-width: 440px;
+            max-width: 480px;
             text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
             animation: rise 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both;
         }
-        .raccoon-badge {
-            width: 88px;
-            height: 88px;
-            margin: 0 auto 20px;
-            display: grid;
-            place-items: center;
-            font-size: 46px;
-            background: linear-gradient(160deg, #ffffff, #fdf3e9);
-            border-radius: 30px;
-            box-shadow: 0 16px 36px rgba(190, 140, 100, 0.22), inset 0 0 0 1px rgba(255, 255, 255, 0.90);
-            animation: float 5s ease-in-out infinite;
-        }
-        .welcome h1 {
-            font-size: 1.55rem;
-            font-weight: 700;
+        .welcome-lead {
+            font-size: 1.04rem;
+            font-weight: 500;
+            line-height: 1.7;
             letter-spacing: 0.01em;
-            color: #3d3025;
-        }
-        .welcome p {
-            margin-top: 10px;
-            font-size: 0.95rem;
-            line-height: 1.6;
             color: var(--text-mid);
+        }
+        .welcome-lead .accent {
+            color: var(--orange-deep);
+            font-weight: 600;
         }
         .hint {
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            margin-top: 18px;
-            padding: 6px 14px;
+            padding: 6px 15px;
             font-size: 0.80rem;
             color: var(--text-light);
-            background: rgba(255, 255, 255, 0.55);
+            background: rgba(255, 255, 255, 0.62);
             border: 1px solid var(--border-soft);
             border-radius: var(--radius-pill);
+            box-shadow: 0 1px 2px rgba(80, 50, 30, 0.04);
         }
         kbd {
             display: inline-grid;
@@ -387,9 +381,97 @@
             from { opacity: 0; transform: translateY(10px); }
             to { opacity: 1; transform: translateY(0); }
         }
-        @keyframes float {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-5px); }
+
+        /* ---------- 智能提示覆盖层 ---------- */
+        .notice-overlay {
+            position: absolute;
+            inset: 0;
+            z-index: 4;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            background: rgba(247, 241, 234, 0.88);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+        .notice-card {
+            max-width: 420px;
+            width: 100%;
+            padding: 32px 26px 26px;
+            background: var(--surface);
+            border-radius: 26px;
+            box-shadow: 0 24px 64px rgba(60, 30, 10, 0.20), 0 2px 8px rgba(60, 30, 10, 0.06);
+            text-align: center;
+            animation: rise 0.35s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+        }
+        .notice-icon {
+            width: 64px;
+            height: 64px;
+            margin: 0 auto 16px;
+            display: grid;
+            place-items: center;
+            font-size: 1.9rem;
+            line-height: 1;
+            background: linear-gradient(160deg, #fff7f0, #ffeadb);
+            border-radius: 22px;
+            box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.9), 0 6px 18px rgba(244, 150, 110, 0.18);
+        }
+        .notice-title {
+            font-size: 1.14rem;
+            font-weight: 700;
+            letter-spacing: 0.01em;
+            color: var(--text-dark);
+            margin-bottom: 9px;
+        }
+        .notice-desc {
+            font-size: 0.88rem;
+            line-height: 1.65;
+            color: var(--text-mid);
+            margin-bottom: 22px;
+        }
+        .notice-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .notice-btn {
+            padding: 10px 24px;
+            border-radius: var(--radius-pill);
+            border: 0;
+            font: inherit;
+            font-size: 0.88rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform var(--ease), box-shadow var(--ease), filter var(--ease), background var(--ease);
+        }
+        .notice-btn-primary {
+            color: #fff;
+            background: linear-gradient(135deg, #f7a57f, #e8825a);
+            box-shadow: 0 5px 16px rgba(224, 122, 80, 0.36);
+        }
+        .notice-btn-primary:hover {
+            filter: brightness(1.04);
+            transform: translateY(-1px);
+            box-shadow: 0 8px 22px rgba(224, 122, 80, 0.44);
+        }
+        .notice-btn-primary:active {
+            transform: scale(0.97);
+            transition-duration: 0.08s;
+        }
+        .notice-btn-ghost {
+            color: var(--text-mid);
+            background: rgba(180, 160, 140, 0.12);
+            border: 1px solid var(--border-soft);
+        }
+        .notice-btn-ghost:hover {
+            background: rgba(180, 160, 140, 0.20);
+            color: var(--text-dark);
+        }
+        .notice-btn-ghost:active {
+            transform: scale(0.97);
+            transition-duration: 0.08s;
         }
 
         /* ---------- 底栏 ---------- */
@@ -399,13 +481,13 @@
             align-items: center;
             justify-content: space-between;
             gap: 12px;
-            padding: 7px 16px;
+            padding: 8px 18px;
             font-size: 11px;
             letter-spacing: 0.03em;
             color: var(--text-light);
             background: var(--glass);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
             border-top: 1px solid var(--border-soft);
         }
         .micro-footer .site {
@@ -478,17 +560,21 @@
                 padding: 4px 4px 4px 14px;
             }
             .micro-footer {
-                padding: 6px 12px;
+                padding: 7px 12px;
                 font-size: 10px;
             }
-            .welcome h1 {
-                font-size: 1.35rem;
+            .welcome-lead {
+                font-size: 0.96rem;
             }
-            .raccoon-badge {
-                width: 76px;
-                height: 76px;
-                margin-bottom: 16px;
-                font-size: 40px;
+            .notice-card {
+                padding: 26px 20px 22px;
+                border-radius: 22px;
+            }
+            .notice-icon {
+                width: 56px;
+                height: 56px;
+                font-size: 1.7rem;
+                margin-bottom: 14px;
             }
         }
 
@@ -542,7 +628,7 @@
             </svg>
             <span class="link-label">官网</span>
         </a>
-        <a href="#" id="downloadsBtn" class="home-link" aria-label="查看下载">
+        <a href="edge://downloads" id="downloadsBtn" class="home-link" target="_blank" rel="noopener" aria-label="查看下载">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M12 3v12"></path>
                 <path d="m7 10 5 5 5-5"></path>
@@ -556,12 +642,21 @@
 <main class="stage" id="stage">
     <div class="progress" aria-hidden="true"></div>
 
+    <!-- 欢迎页：已删除中间图标与名称 -->
     <div class="welcome" id="welcomeScreen">
         <div class="welcome-inner">
-            <div class="raccoon-badge" aria-hidden="true">🦝</div>
-            <h1>软软的小窝</h1>
-            <p>输入网址直接前往，或输入关键词开始搜索</p>
+            <p class="welcome-lead">输入网址直接前往，或输入关键词<span class="accent">开始搜索</span></p>
             <div class="hint">按 <kbd>/</kbd> 快速聚焦搜索框</div>
+        </div>
+    </div>
+
+    <!-- 智能提示覆盖层 -->
+    <div class="notice-overlay" id="noticeOverlay" hidden>
+        <div class="notice-card">
+            <div class="notice-icon" id="noticeIcon" aria-hidden="true"></div>
+            <h2 class="notice-title" id="noticeTitle"></h2>
+            <p class="notice-desc" id="noticeDesc"></p>
+            <div class="notice-actions" id="noticeActions"></div>
         </div>
     </div>
 
@@ -611,15 +706,29 @@
         'steamgames.com'
     ];
 
+    // ---------- 智能提示配置 ----------
+    var CHAOXING_DOMAINS = ['chaoxing.com'];
+    var JINSHAN_DOMAINS = ['kdocs.cn', 'docs.wps.cn', 'drive.wps.cn', 'pan.wps.cn', 'f.wps.cn'];
+    var DOWNLOAD_EXTENSIONS = [
+        '.zip', '.exe', '.msi', '.dmg', '.apk', '.rar', '.7z',
+        '.tar', '.gz', '.bz2', '.xz', '.pkg', '.deb', '.rpm',
+        '.bat', '.cmd', '.ps1', '.vbs', '.scr', '.jar'
+    ];
+
     var input = document.getElementById('globalNavInput');
     var searchForm = document.getElementById('searchForm');
     var frame = document.getElementById('contentFrame');
     var stage = document.getElementById('stage');
     var officialBtn = document.getElementById('officialSiteBtn');
-    var downloadsBtn = document.getElementById('downloadsBtn');
     var brandHomeBtn = document.getElementById('brandHomeBtn');
     var charCount = document.getElementById('charCount');
     var toast = document.getElementById('toast');
+
+    var noticeOverlay = document.getElementById('noticeOverlay');
+    var noticeIcon = document.getElementById('noticeIcon');
+    var noticeTitle = document.getElementById('noticeTitle');
+    var noticeDesc = document.getElementById('noticeDesc');
+    var noticeActions = document.getElementById('noticeActions');
 
     var loadTimer = null;
     var toastTimer = null;
@@ -637,6 +746,15 @@
 
     function hostMatches(host, domain) {
         return host === domain || host.slice(-(domain.length + 1)) === '.' + domain;
+    }
+
+    function hostMatchesAny(host, domains) {
+        host = host.toLowerCase();
+        for (var i = 0; i < domains.length; i++) {
+            var d = domains[i];
+            if (host === d || host.slice(-(d.length + 1)) === '.' + d) return true;
+        }
+        return false;
     }
 
     function normalizeTarget(raw) {
@@ -687,6 +805,19 @@
         return false;
     }
 
+    // 下载直链：只看 pathname 后缀，忽略查询参数（file.zip?token=xxx 也能识别）
+    function isDownloadUrl(url) {
+        var u = parseUrl(url);
+        if (!u || !/^https?:$/i.test(u.protocol)) return false;
+        var path = u.pathname.toLowerCase().replace(/\/+$/, '');
+        for (var i = 0; i < DOWNLOAD_EXTENSIONS.length; i++) {
+            if (path.slice(-DOWNLOAD_EXTENSIONS[i].length) === DOWNLOAD_EXTENSIONS[i]) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     function readFramingCache() {
         try {
             var raw = localStorage.getItem(FRAMING_CACHE_KEY);
@@ -731,7 +862,6 @@
         writeFramingCache(cache);
     }
 
-    // 判断 CSP frame-ancestors 中某个来源是否允许当前页面作为祖先。
     function cspSourceAllowsPage(token) {
         var t = String(token || '').trim().toLowerCase();
         if (!t) return false;
@@ -787,7 +917,6 @@
             detail.frameAncestors !== undefined &&
             String(detail.frameAncestors).trim() !== '';
         if (hasFrameAncestors) {
-            // CSP frame-ancestors 在现代浏览器中优先于 X-Frame-Options。
             return frameAncestorsAllowsPage(detail.frameAncestors);
         }
         return xFrameOptionsAllowsPage(detail.xFrameOptions);
@@ -854,9 +983,112 @@
         }
     }
 
+    function hideNotice() {
+        noticeOverlay.hidden = true;
+    }
+
+    function showNotice(opts) {
+        noticeIcon.textContent = opts.icon || '';
+        noticeTitle.textContent = opts.title || '';
+        noticeDesc.textContent = opts.desc || '';
+        noticeActions.innerHTML = '';
+
+        (opts.actions || []).forEach(function (a) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'notice-btn ' + (a.primary ? 'notice-btn-primary' : 'notice-btn-ghost');
+            btn.textContent = a.label;
+            btn.addEventListener('click', function () {
+                if (a.onClick) a.onClick();
+            });
+            noticeActions.appendChild(btn);
+        });
+
+        noticeOverlay.hidden = false;
+    }
+
     async function navigateTo(raw) {
         var url = normalizeTarget(raw || '');
         if (!url) return;
+
+        // ===== 智能提示拦截 =====
+        var parsed = parseUrl(url);
+        if (parsed) {
+            var host = parsed.hostname.toLowerCase();
+
+            // 1) 超星 / 金山文档：显示提示 + 在新页面打开
+            if (hostMatchesAny(host, CHAOXING_DOMAINS) || hostMatchesAny(host, JINSHAN_DOMAINS)) {
+                navSeq++;
+                setLoading(false);
+                stage.classList.remove('has-content');
+                frame.src = 'about:blank';
+
+                var isChaoxing = hostMatchesAny(host, CHAOXING_DOMAINS);
+                showNotice({
+                    icon: isChaoxing ? '📚' : '📄',
+                    title: isChaoxing ? '超星系站点请在新页面打开' : '金山文档请在新页面打开',
+                    desc: '该站点无法在当前页面中显示，请点击下方按钮在新页面中打开。',
+                    actions: [
+                        {
+                            label: '在新页面打开',
+                            primary: true,
+                            onClick: function () {
+                                openExternal(url);
+                                hideNotice();
+                            }
+                        },
+                        {
+                            label: '取消',
+                            onClick: function () {
+                                hideNotice();
+                                goHome();
+                            }
+                        }
+                    ]
+                });
+                return;
+            }
+
+            // 2) 下载直链：安全警告（拦截）
+            if (isDownloadUrl(url)) {
+                navSeq++;
+                setLoading(false);
+                stage.classList.remove('has-content');
+                frame.src = 'about:blank';
+
+                showNotice({
+                    icon: '⚠️',
+                    title: '安全警告',
+                    desc: '检测到可执行文件或压缩包下载链接，已阻止加载。请确认来源可信后，复制链接到外部浏览器手动访问。',
+                    actions: [
+                        {
+                            label: '复制链接',
+                            primary: true,
+                            onClick: function () {
+                                if (navigator.clipboard && navigator.clipboard.writeText) {
+                                    navigator.clipboard.writeText(url).then(function () {
+                                        showToast('链接已复制');
+                                    }).catch(function () {
+                                        showToast('复制失败，请手动复制');
+                                    });
+                                } else {
+                                    showToast('当前环境不支持自动复制');
+                                }
+                            }
+                        },
+                        {
+                            label: '取消',
+                            onClick: function () {
+                                hideNotice();
+                                goHome();
+                            }
+                        }
+                    ]
+                });
+                return;
+            }
+        }
+        // ===== 智能提示拦截结束 =====
 
         var seq = ++navSeq;
         setLoading(true);
@@ -865,7 +1097,7 @@
 
         if (!allowed) {
             setLoading(false);
-            openExternal(url, '该页面不支持内嵌，已用外部浏览器打开');
+            openExternal(url, '该页面需在新页面打开，已用外部浏览器打开');
             return;
         }
 
@@ -878,7 +1110,7 @@
         if (!u || !/^https?:$/i.test(u.protocol)) return url;
 
         var scheme = u.protocol.slice(0, -1);
-        var path = u.pathname + u.search;
+        var path = u.pathname + u.search + (u.hash || '');
         var fallback = encodeURIComponent(u.href);
 
         return 'intent://' + u.host + path + '#Intent;' +
@@ -893,6 +1125,7 @@
     function openExternal(url, message) {
         if (!url || !/^https?:/i.test(url)) return;
         navSeq++;
+        setLoading(false);
 
         var ua = navigator.userAgent || '';
         var isAndroid = /Android/i.test(ua);
@@ -923,6 +1156,7 @@
     }
 
     function goHome() {
+        hideNotice();
         navSeq++;
         clearTimeout(loadTimer);
         loadTimer = null;
@@ -1086,15 +1320,10 @@
         input.select();
     });
 
-    // 官网 / 下载 / 回到首页
+    // 官网 / 回到首页
     officialBtn.addEventListener('click', function(e) {
         e.preventDefault();
         navigateTo('https://raccoon.fit');
-    });
-
-    downloadsBtn.addEventListener('click', function(e) {
-        e.preventDefault();
-        window.location.href = 'opendownloads:';
     });
 
     brandHomeBtn.addEventListener('click', function(e) {

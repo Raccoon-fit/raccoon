@@ -310,7 +310,7 @@
             to { transform: translateX(360%); }
         }
 
-        /* ---------- 欢迎页（已删除中间图标与名称） ---------- */
+        /* ---------- 欢迎页 ---------- */
         .welcome {
             position: absolute;
             inset: 0;
@@ -628,7 +628,7 @@
             </svg>
             <span class="link-label">官网</span>
         </a>
-        <a href="edge://downloads" id="downloadsBtn" class="home-link" target="_blank" rel="noopener" aria-label="查看下载">
+        <a href="#" id="downloadsBtn" class="home-link" aria-label="查看下载">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M12 3v12"></path>
                 <path d="m7 10 5 5 5-5"></path>
@@ -642,7 +642,6 @@
 <main class="stage" id="stage">
     <div class="progress" aria-hidden="true"></div>
 
-    <!-- 欢迎页：已删除中间图标与名称 -->
     <div class="welcome" id="welcomeScreen">
         <div class="welcome-inner">
             <p class="welcome-lead">输入网址直接前往，或输入关键词<span class="accent">开始搜索</span></p>
@@ -650,7 +649,6 @@
         </div>
     </div>
 
-    <!-- 智能提示覆盖层 -->
     <div class="notice-overlay" id="noticeOverlay" hidden>
         <div class="notice-card">
             <div class="notice-icon" id="noticeIcon" aria-hidden="true"></div>
@@ -682,30 +680,6 @@
     // 外部浏览器：留空 = 系统默认浏览器；如需固定 Edge，改成 'com.microsoft.emmx'
     var EXTERNAL_BROWSER_PACKAGE = '';
 
-    // 内嵌预检：只把站点根地址发给接口判断，不发送搜索词和具体路径；设为 false 可完全关闭。
-    var FRAMING_API_ENABLED = true;
-    var FRAMING_API = 'https://a2z.tools/public-api/v1/http/framing?url=';
-    var FRAMING_TIMEOUT = 3500;
-    var FRAMING_CACHE_KEY = 'ruanruan-framing-v1';
-    var FRAMING_CACHE_TTL = 6 * 60 * 60 * 1000;
-
-    // 已知拒绝被内嵌的站点，命中后不再请求接口。
-    var KNOWN_UNEMBEDDABLE = [
-        'github.com',
-        'google.com',
-        'youtube.com',
-        'x.com',
-        'twitter.com',
-        'facebook.com',
-        'instagram.com',
-        'linkedin.com',
-        'reddit.com',
-        'steampowered.com',
-        'steamcommunity.com',
-        'steamchina.com',
-        'steamgames.com'
-    ];
-
     // ---------- 智能提示配置 ----------
     var CHAOXING_DOMAINS = ['chaoxing.com'];
     var JINSHAN_DOMAINS = ['kdocs.cn', 'docs.wps.cn', 'drive.wps.cn', 'pan.wps.cn', 'f.wps.cn'];
@@ -720,6 +694,7 @@
     var frame = document.getElementById('contentFrame');
     var stage = document.getElementById('stage');
     var officialBtn = document.getElementById('officialSiteBtn');
+    var downloadsBtn = document.getElementById('downloadsBtn');
     var brandHomeBtn = document.getElementById('brandHomeBtn');
     var charCount = document.getElementById('charCount');
     var toast = document.getElementById('toast');
@@ -734,7 +709,6 @@
     var toastTimer = null;
     var lastLimitToast = 0;
     var navSeq = 0;
-    var apiDownUntil = 0;
 
     function parseUrl(url) {
         try {
@@ -784,27 +758,6 @@
         return !!pageHost && hostMatches(host, pageHost);
     }
 
-    function isPrivateHost(host) {
-        host = host.toLowerCase();
-        return host === 'localhost' ||
-            host === '::1' ||
-            /^127\./.test(host) ||
-            /^10\./.test(host) ||
-            /^192\.168\./.test(host) ||
-            /^172\.(1[6-9]|2\d|3[01])\./.test(host) ||
-            host.slice(-6) === '.local';
-    }
-
-    function isKnownUnembeddable(url) {
-        var u = parseUrl(url);
-        if (!u) return false;
-        var host = u.hostname.toLowerCase();
-        for (var i = 0; i < KNOWN_UNEMBEDDABLE.length; i++) {
-            if (hostMatches(host, KNOWN_UNEMBEDDABLE[i])) return true;
-        }
-        return false;
-    }
-
     // 下载直链：只看 pathname 后缀，忽略查询参数（file.zip?token=xxx 也能识别）
     function isDownloadUrl(url) {
         var u = parseUrl(url);
@@ -816,158 +769,6 @@
             }
         }
         return false;
-    }
-
-    function readFramingCache() {
-        try {
-            var raw = localStorage.getItem(FRAMING_CACHE_KEY);
-            var parsed = raw ? JSON.parse(raw) : {};
-            return parsed && typeof parsed === 'object' ? parsed : {};
-        } catch (e) {
-            return {};
-        }
-    }
-
-    function writeFramingCache(cache) {
-        try {
-            localStorage.setItem(FRAMING_CACHE_KEY, JSON.stringify(cache));
-        } catch (e) {}
-    }
-
-    function cachedFraming(key) {
-        var cache = readFramingCache();
-        var item = cache[key];
-        if (!item) return null;
-        if (typeof item.exp !== 'number' || item.exp <= Date.now()) {
-            delete cache[key];
-            writeFramingCache(cache);
-            return null;
-        }
-        return item.allowed === true;
-    }
-
-    function storeFraming(key, allowed) {
-        var cache = readFramingCache();
-        cache[key] = {
-            allowed: allowed,
-            exp: Date.now() + FRAMING_CACHE_TTL
-        };
-        var keys = Object.keys(cache);
-        if (keys.length > 100) {
-            keys.sort(function(a, b) {
-                return (cache[a].exp || 0) - (cache[b].exp || 0);
-            });
-            while (keys.length > 80) delete cache[keys.shift()];
-        }
-        writeFramingCache(cache);
-    }
-
-    function cspSourceAllowsPage(token) {
-        var t = String(token || '').trim().toLowerCase();
-        if (!t) return false;
-        if (t === '*') return true;
-        if (t === "'self'" || t === "'none'") return false;
-        if (/^[a-z][a-z0-9+.-]*:$/.test(t)) {
-            return t === location.protocol.toLowerCase();
-        }
-        var rest = t.replace(/^[a-z][a-z0-9+.-]*:\/\//, '');
-        rest = rest.split('/')[0].replace(/:\d+$/, '');
-        if (!rest) return false;
-        if (rest.charAt(0) === '.') rest = rest.slice(1);
-        if (rest.slice(0, 2) === '*.') {
-            return hostMatches(location.hostname.toLowerCase(), rest.slice(2));
-        }
-        return location.hostname.toLowerCase() === rest;
-    }
-
-    function frameAncestorsAllowsPage(value) {
-        if (value === null || value === undefined) return true;
-        var raw = String(value).trim();
-        if (!raw) return true;
-        var tokens = raw.replace(/[;,]/g, ' ').split(/\s+/);
-        for (var i = 0; i < tokens.length; i++) {
-            if (tokens[i].toLowerCase() === "'none'") return false;
-        }
-        for (var j = 0; j < tokens.length; j++) {
-            if (cspSourceAllowsPage(tokens[j])) return true;
-        }
-        return false;
-    }
-
-    function xFrameOptionsAllowsPage(value) {
-        if (value === null || value === undefined) return true;
-        var v = String(value).trim().toUpperCase();
-        if (!v) return true;
-        if (v.indexOf('DENY') === 0) return false;
-        if (v.indexOf('SAMEORIGIN') === 0) return false;
-        if (v.indexOf('ALLOW-FROM') === 0) {
-            var allowed = v.slice(10).trim().replace(/\/+$/, '').toLowerCase();
-            return allowed === location.origin.toLowerCase();
-        }
-        return true;
-    }
-
-    function parseFramingResponse(data) {
-        if (!data || data.ok === false) return true;
-        var result = data.result;
-        if (!result || result.ok === false) return true;
-        var detail = result.detail;
-        if (!detail || typeof detail !== 'object') return true;
-        var hasFrameAncestors = detail.frameAncestors !== null &&
-            detail.frameAncestors !== undefined &&
-            String(detail.frameAncestors).trim() !== '';
-        if (hasFrameAncestors) {
-            return frameAncestorsAllowsPage(detail.frameAncestors);
-        }
-        return xFrameOptionsAllowsPage(detail.xFrameOptions);
-    }
-
-    async function canFramePage(url) {
-        if (isInternalUrl(url)) return true;
-        if (!/^https?:/i.test(url)) return true;
-        if (isKnownUnembeddable(url)) return false;
-
-        var parsed = parseUrl(url);
-        if (!parsed) return true;
-        if (isPrivateHost(parsed.hostname)) return true;
-
-        var key = parsed.origin;
-        var cached = cachedFraming(key);
-        if (cached !== null) return cached;
-
-        if (!FRAMING_API_ENABLED) return true;
-        if (navigator.onLine === false) return true;
-        if (Date.now() < apiDownUntil) return true;
-        if (typeof fetch !== 'function' || typeof AbortController === 'undefined') return true;
-
-        var controller = new AbortController();
-        var timer = setTimeout(function() {
-            controller.abort();
-        }, FRAMING_TIMEOUT);
-
-        try {
-            var response = await fetch(FRAMING_API + encodeURIComponent(key + '/'), {
-                signal: controller.signal,
-                headers: { 'Accept': 'application/json' }
-            });
-            if (response.status === 429) {
-                apiDownUntil = Date.now() + 5 * 60 * 1000;
-                return true;
-            }
-            if (!response.ok) {
-                apiDownUntil = Date.now() + 60 * 1000;
-                return true;
-            }
-            var data = await response.json();
-            var allowed = parseFramingResponse(data);
-            storeFraming(key, allowed);
-            return allowed;
-        } catch (e) {
-            apiDownUntil = Date.now() + 2 * 60 * 1000;
-            return true;
-        } finally {
-            clearTimeout(timer);
-        }
     }
 
     function setLoading(on) {
@@ -1007,16 +808,16 @@
         noticeOverlay.hidden = false;
     }
 
-    async function navigateTo(raw) {
+    // 核心：普通网址与搜索词一律直接内嵌，不做预检、不自动跳转
+    function navigateTo(raw) {
         var url = normalizeTarget(raw || '');
         if (!url) return;
 
-        // ===== 智能提示拦截 =====
         var parsed = parseUrl(url);
+
+        // 1) 超星 / 金山文档：提示 + 手动在新页面打开
         if (parsed) {
             var host = parsed.hostname.toLowerCase();
-
-            // 1) 超星 / 金山文档：显示提示 + 在新页面打开
             if (hostMatchesAny(host, CHAOXING_DOMAINS) || hostMatchesAny(host, JINSHAN_DOMAINS)) {
                 navSeq++;
                 setLoading(false);
@@ -1049,7 +850,7 @@
                 return;
             }
 
-            // 2) 下载直链：安全警告（拦截）
+            // 2) 下载直链：安全警告拦截
             if (isDownloadUrl(url)) {
                 navSeq++;
                 setLoading(false);
@@ -1088,19 +889,10 @@
                 return;
             }
         }
-        // ===== 智能提示拦截结束 =====
 
+        // 3) 其余所有网址/搜索词：直接内嵌，不再预检、不再自动跳转
         var seq = ++navSeq;
         setLoading(true);
-        var allowed = await canFramePage(url);
-        if (seq !== navSeq) return;
-
-        if (!allowed) {
-            setLoading(false);
-            openExternal(url, '该页面需在新页面打开，已用外部浏览器打开');
-            return;
-        }
-
         stage.classList.add('has-content');
         frame.src = url;
     }
@@ -1121,7 +913,7 @@
             'S.browser_fallback_url=' + fallback + ';end';
     }
 
-    // 用外部浏览器打开；宿主 WebView 接管 window.open 时优先让它处理。
+    // 只在用户手动点击「在新页面打开」时调用，不会自动触发
     function openExternal(url, message) {
         if (!url || !/^https?:/i.test(url)) return;
         navSeq++;
@@ -1144,14 +936,13 @@
             if (!opened && isAndroid) {
                 window.location.href = buildAndroidIntent(url);
                 opened = true;
-            } else if (!opened) {
-                window.location.href = url;
-                opened = true;
             }
         }
 
         if (opened) {
             showToast(message || '已用外部浏览器打开');
+        } else {
+            showToast('无法打开，请手动复制链接');
         }
     }
 
@@ -1192,7 +983,7 @@
         }
     }
 
-    // 站内同源页面里的链接：新窗口 / 站外 / 不能内嵌的链接交给外部浏览器。
+    // 站内同源页面里的链接：新窗口 / 站外交给外部浏览器，站内继续内嵌
     function handleFrameLink(event) {
         if (event.defaultPrevented) return;
         if (event.type === 'click' && event.button !== 0) return;
@@ -1324,6 +1115,19 @@
     officialBtn.addEventListener('click', function(e) {
         e.preventDefault();
         navigateTo('https://raccoon.fit');
+    });
+
+    // 查看下载：在页面内自动搜索该链接
+    downloadsBtn.addEventListener('click', function(e) {
+        e.preventDefault();
+        input.value = 'edge://downloads';
+        updateCharCount();
+        input.focus();
+        if (typeof searchForm.requestSubmit === 'function') {
+            searchForm.requestSubmit();
+        } else {
+            searchForm.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+        }
     });
 
     brandHomeBtn.addEventListener('click', function(e) {

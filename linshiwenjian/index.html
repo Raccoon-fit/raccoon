@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>演讲背景</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; }
+  body {
+    font-family: "Noto Serif CJK SC", "SimSun", "宋体", serif;
+    background: #9b1418;
+    color: #fff;
+    transition: background .4s ease, color .4s ease;
+  }
+
+  /* ---------- 主题：庄重红金（默认） ---------- */
+  .stage {
+    position: relative; width: 100vw; height: 100vh; overflow: hidden;
+    background:
+      radial-gradient(ellipse 80% 70% at 50% 38%, rgba(255,228,168,.14), transparent 62%),
+      radial-gradient(ellipse 90% 80% at 50% 100%, rgba(80,0,0,.45), transparent 70%),
+      linear-gradient(135deg, #b51c22 0%, #a1161c 48%, #830e14 100%);
+    transition: background .4s ease;
+  }
+  /* 斜向细纹，呼应会场大屏的纹理，但压得很淡 */
+  .stage::before {
+    content: ""; position: absolute; inset: 0;
+    background: repeating-linear-gradient(135deg, rgba(255,255,255,.045) 0 2px, transparent 2px 30px);
+    pointer-events: none;
+  }
+  .stage::after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(0,0,0,.16), transparent 22%, transparent 78%, rgba(0,0,0,.22));
+    pointer-events: none;
+  }
+
+  /* 四角装饰线 */
+  .frame { position: absolute; inset: 32px; pointer-events: none; z-index: 2; }
+  .frame i { position: absolute; width: 54px; height: 54px; border-color: rgba(246,210,140,.62); border-style: solid; }
+  .frame .tl { top: 0; left: 0; border-width: 2px 0 0 2px; }
+  .frame .tr { top: 0; right: 0; border-width: 2px 2px 0 0; }
+  .frame .bl { bottom: 0; left: 0; border-width: 0 0 2px 2px; }
+  .frame .br { bottom: 0; right: 0; border-width: 0 2px 2px 0; }
+
+  /* 顶部与底部金色细带 */
+  .band-top, .band-bottom {
+    position: absolute; left: 0; right: 0; height: 3px; z-index: 2;
+    background: linear-gradient(90deg, transparent, rgba(246,210,140,.75) 18%, rgba(246,210,140,.95) 50%, rgba(246,210,140,.75) 82%, transparent);
+  }
+  .band-top { top: 0; }
+  .band-bottom { bottom: 0; }
+
+  /* 主内容区 */
+  .content {
+    position: relative; z-index: 3; width: 100%; height: 100%;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 0 8vw; text-align: center;
+  }
+  .emblem {
+    width: 64px; height: 64px; margin-bottom: 26px; opacity: .95;
+  }
+  .kicker {
+    font-family: "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+    font-size: clamp(14px, 1.25vw, 22px); letter-spacing: .55em; text-indent: .55em;
+    color: rgba(255,231,182,.92); margin-bottom: 22px;
+  }
+  h1 {
+    font-size: clamp(30px, 3.9vw, 72px); font-weight: 700; letter-spacing: .09em;
+    line-height: 1.35; color: #fff8e8;
+    text-shadow: 0 3px 22px rgba(60,0,0,.35);
+    outline: none; max-width: 92vw;
+  }
+  .divider {
+    display: flex; align-items: center; justify-content: center; gap: 16px;
+    margin: 30px 0 24px;
+  }
+  .divider span { width: 130px; height: 1px; background: linear-gradient(90deg, transparent, rgba(246,210,140,.9)); }
+  .divider span:last-child { transform: rotate(180deg); }
+  .divider b { width: 9px; height: 9px; background: #f6d28c; transform: rotate(45deg); }
+  .subtitle {
+    font-family: "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+    font-size: clamp(15px, 1.4vw, 24px); letter-spacing: .28em; text-indent: .28em;
+    color: rgba(255,240,214,.88); outline: none;
+  }
+  .footer {
+    position: absolute; left: 0; right: 0; bottom: 60px; z-index: 3; text-align: center;
+    font-family: "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+    font-size: clamp(12px, 1vw, 16px); letter-spacing: .3em; text-indent: .3em;
+    color: rgba(255,230,185,.72); outline: none;
+  }
+
+  /* ---------- 主题：浅蓝素雅（贴近会场大屏） ---------- */
+  body.blue .stage {
+    background:
+      radial-gradient(ellipse 75% 65% at 50% 35%, rgba(255,255,255,.9), transparent 70%),
+      linear-gradient(135deg, #e8f0fb 0%, #f2f7ff 52%, #dfeafa 100%);
+  }
+  body.blue .stage::before {
+    background: repeating-linear-gradient(135deg, rgba(43,91,164,.055) 0 2px, transparent 2px 26px);
+  }
+  body.blue .stage::after {
+    background: linear-gradient(180deg, rgba(255,255,255,.35), transparent 25%, transparent 80%, rgba(43,91,164,.06));
+  }
+  body.blue .frame i { border-color: rgba(176,32,37,.55); }
+  body.blue .band-top, body.blue .band-bottom {
+    background: linear-gradient(90deg, transparent, rgba(176,32,37,.5) 20%, rgba(176,32,37,.8) 50%, rgba(176,32,37,.5) 80%, transparent);
+  }
+  body.blue .kicker { color: #a82026; }
+  body.blue h1 { color: #16335c; text-shadow: none; }
+  body.blue .divider span { background: linear-gradient(90deg, transparent, rgba(176,32,37,.65)); }
+  body.blue .divider b { background: #b02026; }
+  body.blue .subtitle, body.blue .footer { color: #3c5a84; }
+  body.blue .emblem .star { fill: #c8272d; }
+  body.blue .emblem .ring { stroke: #c8272d; }
+
+  /* 纯背景模式：隐藏文字，保留底纹与边框 */
+  body.text-hidden .content, body.text-hidden .footer { opacity: 0; pointer-events: none; }
+
+  /* 工具条：投影时自动淡出 */
+  .toolbar {
+    position: fixed; right: 20px; bottom: 18px; z-index: 20;
+    display: flex; gap: 8px; padding: 7px 9px; border-radius: 999px;
+    background: rgba(0,0,0,.34); backdrop-filter: blur(6px);
+    font-family: "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+    opacity: .12; transition: opacity .35s ease;
+  }
+  .toolbar:hover, body.toolbar-awake .toolbar { opacity: 1; }
+  .toolbar button {
+    border: 0; border-radius: 999px; padding: 6px 12px; cursor: pointer;
+    background: rgba(255,255,255,.16); color: #fff; font-size: 12px;
+  }
+  .toolbar button:hover { background: rgba(255,255,255,.3); }
+  [contenteditable="true"]:hover { box-shadow: 0 0 0 1px rgba(246,210,140,.45); border-radius: 4px; }
+</style>
+</head>
+<body>
+
+<div class="stage">
+  <div class="band-top"></div>
+  <div class="frame"><i class="tl"></i><i class="tr"></i><i class="bl"></i><i class="br"></i></div>
+
+  <div class="content">
+    <svg class="emblem" viewBox="0 0 64 64" aria-hidden="true">
+      <circle class="ring" cx="32" cy="32" r="28" fill="none" stroke="#f6d28c" stroke-width="1.6" opacity=".85"/>
+      <circle class="ring" cx="32" cy="32" r="23" fill="none" stroke="#f6d28c" stroke-width=".8" opacity=".5"/>
+      <path class="star" d="M32 11l5.1 12.4 13.3 1.1-10.1 8.7 3 13-11.3-7.1-11.3 7.1 3-13-10.1-8.7 13.3-1.1z" fill="#f6d28c"/>
+    </svg>
+    <div class="kicker" contenteditable="true" spellcheck="false">中国共产主义青年团</div>
+    <h1 contenteditable="true" spellcheck="false">2026年专题组织生活会<br>和团员教育评议</h1>
+    <div class="divider"><span></span><b></b><span></span></div>
+    <div class="subtitle" contenteditable="true" spellcheck="false">主题演讲 · 汇报</div>
+  </div>
+
+  <div class="footer" contenteditable="true" spellcheck="false">26口腔技术 许严跃　·　2026年12月</div>
+  <div class="band-bottom"></div>
+</div>
+
+<div class="toolbar" id="toolbar">
+  <button type="button" id="btn-theme">切换配色</button>
+  <button type="button" id="btn-text">纯背景</button>
+  <button type="button" id="btn-full">全屏</button>
+</div>
+
+<script>
+(function () {
+  var body = document.body;
+  var timer = null;
+  function wake() {
+    body.classList.add('toolbar-awake');
+    clearTimeout(timer);
+    timer = setTimeout(function () { body.classList.remove('toolbar-awake'); }, 2500);
+  }
+  document.addEventListener('mousemove', wake);
+  document.addEventListener('keydown', wake);
+
+  function toggleTheme() { body.classList.toggle('blue'); }
+  function toggleText() { body.classList.toggle('text-hidden'); }
+  function toggleFull() {
+    var el = document.documentElement;
+    if (!document.fullscreenElement) {
+      if (el.requestFullscreen) el.requestFullscreen();
+      else if (el.msRequestFullscreen) el.msRequestFullscreen();
+      else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+    } else {
+      if (document.exitFullscreen) document.exitFullscreen();
+      else if (document.msExitFullscreen) document.msExitFullscreen();
+      else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+    }
+  }
+
+  document.getElementById('btn-theme').onclick = toggleTheme;
+  document.getElementById('btn-text').onclick = toggleText;
+  document.getElementById('btn-full').onclick = toggleFull;
+
+  document.addEventListener('keydown', function (e) {
+    var tag = (e.target && e.target.tagName) || '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || (e.target && e.target.isContentEditable)) return;
+    var k = (e.key || '').toLowerCase();
+    if (k === 't') toggleTheme();
+    else if (k === 'h') toggleText();
+    else if (k === 'f') toggleFull();
+  });
+  wake();
+})();
+</script>
+</body>
+</html>

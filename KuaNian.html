@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="format-detection" content="telephone=no,email=no,address=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0b0a1f">
+<title>2027 新年快乐 · 跨年倒计时</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{width:100%;height:100%;overflow:hidden;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    background:#0b0a1f;
+    color:#fff;
+    -webkit-user-select:none;user-select:none;
+    -webkit-touch-callout:none;
+    touch-action:manipulation;
+  }
+
+  /* ========== 动态背景 ========== */
+  .bg{
+    position:fixed;left:-10%;top:-10%;width:120%;height:120%;
+    background:
+      radial-gradient(45% 35% at 25% 20%, rgba(255,64,160,.30), transparent 70%),
+      radial-gradient(40% 35% at 78% 15%, rgba(64,180,255,.26), transparent 70%),
+      radial-gradient(55% 40% at 50% 95%, rgba(255,170,60,.20), transparent 70%),
+      linear-gradient(160deg,#241a52 0%,#140e30 45%,#08060f 100%);
+    animation:drift 14s ease-in-out infinite alternate;
+    will-change:transform;
+    z-index:0;
+  }
+  @keyframes drift{
+    from{transform:translate3d(-2%,-1.5%,0) scale(1.02);}
+    to{transform:translate3d(2%,1.5%,0) scale(1.08);}
+  }
+
+  /* ========== 星空 ========== */
+  .stars{position:fixed;left:0;top:0;width:100%;height:100%;z-index:1;pointer-events:none;}
+  .stars i{
+    position:absolute;display:block;border-radius:50%;
+    background:#fff;opacity:.2;will-change:opacity;
+    animation:twinkle 3s ease-in-out infinite;
+  }
+  @keyframes twinkle{0%,100%{opacity:.12;}50%{opacity:.95;}}
+
+  /* ========== 烟花画布 ========== */
+  #fw{position:fixed;left:0;top:0;width:100%;height:100%;z-index:2;pointer-events:none;}
+
+  /* ========== 主体内容 ========== */
+  main{
+    position:relative;z-index:3;
+    height:100%;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    padding:0 18px;
+    padding-bottom:calc(26px + env(safe-area-inset-bottom));
+    text-align:center;
+  }
+
+  .eyebrow{
+    font-size:12px;letter-spacing:3px;
+    color:rgba(255,255,255,.5);
+    margin-bottom:4px;
+  }
+
+  .title{
+    font-size:clamp(56px,20vw,104px);
+    font-weight:900;
+    line-height:1;
+    letter-spacing:6px;
+    text-indent:6px;
+    background:linear-gradient(180deg,#ffffff 0%,#ffe3a0 48%,#ff9d3c 100%);
+    -webkit-background-clip:text;background-clip:text;
+    -webkit-text-fill-color:transparent;color:transparent;
+    text-shadow:0 0 22px rgba(255,170,60,.6), 0 0 50px rgba(255,90,160,.28);
+    animation:titlePulse 3.6s ease-in-out infinite;
+  }
+  @keyframes titlePulse{
+    0%,100%{transform:scale(1);}
+    50%{transform:scale(1.035);}
+  }
+
+  .subtitle{
+    margin-top:6px;
+    font-size:clamp(14px,4.4vw,19px);
+    font-weight:600;
+    letter-spacing:.55em;
+    text-indent:.55em;
+    color:rgba(255,255,255,.86);
+  }
+
+  .tip{
+    margin-top:26px;
+    font-size:13px;
+    letter-spacing:2px;
+    color:rgba(255,255,255,.55);
+  }
+
+  /* ========== 倒计时卡片 ========== */
+  .countdown{
+    display:flex;
+    justify-content:center;
+    gap:8px;
+    width:100%;
+    max-width:400px;
+    margin:12px 0 18px;
+  }
+  .unit{
+    position:relative;
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding:10px 2px 8px;
+    border-radius:16px;
+    background:linear-gradient(160deg, rgba(255,255,255,.16), rgba(255,255,255,.04));
+    border:1px solid rgba(255,255,255,.16);
+    box-shadow:0 8px 26px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.18);
+    -webkit-backdrop-filter:blur(10px);
+    backdrop-filter:blur(10px);
+    overflow:hidden;
+  }
+  .unit::before{
+    content:"";
+    position:absolute;
+    left:14%;right:14%;top:0;height:1px;
+    background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent);
+  }
+  .num{
+    font-size:clamp(22px,7.2vw,34px);
+    font-weight:800;
+    line-height:1.15;
+    font-variant-numeric:tabular-nums;
+    -webkit-font-feature-settings:"tnum";
+    font-feature-settings:"tnum";
+    background:linear-gradient(180deg,#ffffff 0%,#ffe3a0 60%,#ffb24d 100%);
+    -webkit-background-clip:text;background-clip:text;
+    -webkit-text-fill-color:transparent;color:transparent;
+    text-shadow:0 0 16px rgba(255,190,90,.55);
+  }
+  .label{
+    margin-top:2px;
+    font-size:12px;
+    letter-spacing:1px;
+    color:rgba(255,255,255,.58);
+  }
+  .num.tick{ animation:tick .38s ease; }
+  @keyframes tick{
+    0%{transform:scale(1);}
+    45%{transform:scale(1.14);}
+    100%{transform:scale(1);}
+  }
+
+  /* ========== 祝福语 ========== */
+  .wish{
+    margin-top:2px;
+    max-width:340px;
+    min-height:3.5em;
+    font-size:clamp(13px,3.6vw,15.5px);
+    line-height:1.75;
+    letter-spacing:.5px;
+    color:rgba(255,255,255,.8);
+    transition:opacity .5s ease;
+  }
+
+  /* ========== 底部提示 ========== */
+  .hint{
+    position:fixed;
+    left:0;right:0;
+    bottom:calc(18px + env(safe-area-inset-bottom));
+    z-index:4;
+    text-align:center;
+    font-size:12px;
+    letter-spacing:1px;
+    color:rgba(255,255,255,.4);
+    animation:breathe 2.6s ease-in-out infinite;
+    pointer-events:none;
+  }
+  @keyframes breathe{0%,100%{opacity:.4;}50%{opacity:.95;}}
+
+  /* ================================================== */
+  /* ============== 零点全屏祝福 · 特效层 ============== */
+  /* ================================================== */
+
+  /* 白闪 */
+  #flash{
+    position:fixed;left:0;top:0;right:0;bottom:0;
+    background:#fff;opacity:0;pointer-events:none;z-index:12;
+  }
+  #flash.go{ animation:flashOut .9s ease-out forwards; }
+  @keyframes flashOut{
+    0%{opacity:0;}
+    12%{opacity:.85;}
+    100%{opacity:0;}
+  }
+
+  /* 全屏祝福层 */
+  #grand{
+    position:fixed;left:0;top:0;right:0;bottom:0;
+    z-index:10;
+    display:flex;flex-direction:column;
+    align-items:center;justify-content:center;
+    text-align:center;
+    padding:24px 20px calc(30px + env(safe-area-inset-bottom));
+    opacity:0;visibility:hidden;
+    transition:opacity .65s ease, visibility .65s ease;
+    pointer-events:none;
+    background:
+      radial-gradient(circle at 50% 42%,
+        rgba(60,26,100,.52) 0%,
+        rgba(14,9,30,.80) 60%,
+        rgba(4,3,10,.94) 100%);
+    -webkit-backdrop-filter:blur(2px);
+    backdrop-filter:blur(2px);
+    overflow:hidden;
+  }
+  #grand.on{
+    opacity:1;visibility:visible;pointer-events:auto;
+  }
+
+  /* 旋转光束 */
+  .rays{
+    position:absolute;left:50%;top:44%;
+    width:200vmax;height:200vmax;
+    margin-left:-100vmax;margin-top:-100vmax;
+    background:repeating-conic-gradient(from 0deg,
+      rgba(255,205,110,.17) 0deg 5deg,
+      rgba(255,205,110,0) 5deg 18deg);
+    -webkit-mask-image:radial-gradient(circle, #000 0%, rgba(0,0,0,.5) 26%, transparent 58%);
+    mask-image:radial-gradient(circle, #000 0%, rgba(0,0,0,.5) 26%, transparent 58%);
+    animation:spinRays 26s linear infinite;
+    pointer-events:none;
+    opacity:.9;
+  }
+  @keyframes spinRays{ to{ transform:rotate(360deg); } }
+
+  /* 呼吸光环 */
+  .halo{
+    position:absolute;left:50%;top:44%;
+    width:min(88vw,460px);height:min(88vw,460px);
+    margin-left:calc(min(88vw,460px) / -2);
+    margin-top:calc(min(88vw,460px) / -2);
+    border-radius:50%;
+    border:2px solid rgba(255,214,120,.55);
+    box-shadow:
+      0 0 40px rgba(255,190,90,.55),
+      0 0 90px rgba(255,110,170,.35),
+      inset 0 0 60px rgba(255,190,90,.28);
+    animation:haloPulse 2.8s ease-in-out infinite;
+    pointer-events:none;
+  }
+  @keyframes haloPulse{
+    0%,100%{transform:scale(.86);opacity:.35;}
+    50%{transform:scale(1.06);opacity:.95;}
+  }
+
+  /* 彩带 */
+  #confetti{
+    position:absolute;left:0;top:0;right:0;bottom:0;
+    pointer-events:none;overflow:hidden;
+  }
+  .confetti{
+    position:absolute;top:-12vh;
+    border-radius:2px;
+    opacity:0;
+    animation-name:fall;
+    animation-timing-function:linear;
+    animation-fill-mode:forwards;
+    will-change:transform;
+  }
+  @keyframes fall{
+    0%   { transform:translate3d(0,-12vh,0) rotate(0deg); opacity:1; }
+    85%  { opacity:1; }
+    100% { transform:translate3d(var(--dx,0px),112vh,0) rotate(var(--rot,720deg)); opacity:0; }
+  }
+
+  /* 祝福文字容器 */
+  .grand-inner{
+    position:relative;z-index:2;
+    display:flex;flex-direction:column;align-items:center;
+  }
+
+  .g-year{
+    font-size:clamp(15px,4.6vw,20px);
+    font-weight:700;
+    letter-spacing:.55em;text-indent:.55em;
+    color:#ffe0a0;
+    text-shadow:0 0 18px rgba(255,190,90,.85);
+    animation:popIn .85s cubic-bezier(.2,1.5,.4,1) .30s both;
+  }
+
+  .g-title{
+    margin:6px 0 4px;
+    font-size:clamp(48px,16.5vw,96px);
+    font-weight:900;
+    line-height:1.05;
+    letter-spacing:4px;text-indent:4px;
+    background:linear-gradient(180deg,#ffffff 0%,#ffe9b0 42%,#ffb03a 100%);
+    -webkit-background-clip:text;background-clip:text;
+    -webkit-text-fill-color:transparent;color:transparent;
+    filter:drop-shadow(0 0 22px rgba(255,180,70,.85))
+           drop-shadow(0 0 54px rgba(255,90,160,.45));
+    animation:popIn 1s cubic-bezier(.2,1.55,.4,1) .52s both,
+              titleGlow 2.4s ease-in-out 1.4s infinite;
+  }
+  @keyframes titleGlow{
+    0%,100%{filter:drop-shadow(0 0 22px rgba(255,180,70,.85)) drop-shadow(0 0 54px rgba(255,90,160,.45));}
+    50%    {filter:drop-shadow(0 0 34px rgba(255,220,140,1)) drop-shadow(0 0 84px rgba(255,110,180,.7));}
+  }
+
+  .g-line{
+    margin-top:12px;
+    font-size:clamp(13px,3.9vw,17px);
+    font-weight:600;
+    letter-spacing:.22em;text-indent:.22em;
+    line-height:1.9;
+    color:rgba(255,255,255,.92);
+    text-shadow:0 0 16px rgba(255,150,200,.55);
+    animation:fadeUp .9s ease 1.05s both;
+  }
+
+  .g-sub{
+    margin-top:6px;
+    font-size:clamp(12px,3.4vw,14px);
+    letter-spacing:.16em;text-indent:.16em;
+    color:rgba(255,255,255,.62);
+    animation:fadeUp .9s ease 1.35s both;
+  }
+
+  .g-tap{
+    margin-top:34px;
+    font-size:12px;
+    letter-spacing:2px;
+    color:rgba(255,255,255,.55);
+    animation:fadeUp .9s ease 1.75s both,
+              breathe 2.4s ease-in-out 2.4s infinite;
+  }
+
+  @keyframes popIn{
+    0%  { opacity:0; transform:scale(.35) rotate(-8deg); }
+    58% { opacity:1; transform:scale(1.12) rotate(2deg); }
+    80% { transform:scale(.97) rotate(-1deg); }
+    100%{ opacity:1; transform:scale(1) rotate(0deg); }
+  }
+  @keyframes fadeUp{
+    0%  { opacity:0; transform:translateY(16px); }
+    100%{ opacity:1; transform:translateY(0); }
+  }
+
+  /* 小屏微调 */
+  @media (max-height:600px){
+    .tip{margin-top:14px;}
+    .g-tap{margin-top:20px;}
+    .wish{min-height:3em;}
+  }
+</style>
+</head>
+<body>
+
+  <div class="bg"></div>
+  <div class="stars" id="stars"></div>
+  <canvas id="fw"></canvas>
+
+  <main>
+    <p class="eyebrow" id="eyebrow">2026 · 感谢一路相伴</p>
+    <h1 class="title">2027</h1>
+    <p class="subtitle">新 年 快 乐</p>
+
+    <p class="tip" id="tip">距离 2027 还有</p>
+
+    <div class="countdown">
+      <div class="unit"><span class="num" id="day">00</span><span class="label">天</span></div>
+      <div class="unit"><span class="num" id="hour">00</span><span class="label">时</span></div>
+      <div class="unit"><span class="num" id="min">00</span><span class="label">分</span></div>
+      <div class="unit"><span class="num" id="sec">00</span><span class="label">秒</span></div>
+    </div>
+
+    <p class="wish" id="wish">愿新的一年，所求皆如愿，所行化坦途</p>
+  </main>
+
+  <p class="hint">轻触屏幕 · 点亮烟花 ✨</p>
+
+  <!-- ============ 全屏祝福层 ============ -->
+  <div id="flash"></div>
+
+  <div id="grand">
+    <div class="rays"></div>
+    <div class="halo"></div>
+    <div id="confetti"></div>
+
+    <div class="grand-inner">
+      <p class="g-year">2 0 2 7</p>
+      <h2 class="g-title">新年快乐</h2>
+      <p class="g-line">愿所有美好 · 如约而至</p>
+      <p class="g-sub">所求皆如愿 · 所行化坦途 · 所遇皆温柔</p>
+      <p class="g-tap">轻触屏幕 · 继续狂欢 ✨</p>
+    </div>
+  </div>
+
+<script>
+(function(){
+'use strict';
+
+/* ================= 工具函数 ================= */
+function $(id){ return document.getElementById(id); }
+function pad(n){ return n < 10 ? '0' + n : '' + n; }
+function rand(a, b){ return a + Math.random() * (b - a); }
+
+/* ================= 生成星空 ================= */
+(function(){
+  var box = $('stars');
+  var frag = document.createDocumentFragment();
+  for (var i = 0; i < 80; i++){
+    var s = document.createElement('i');
+    var sz = rand(1, 2.6);
+    s.style.left = rand(0, 100).toFixed(2) + '%';
+    s.style.top = rand(0, 100).toFixed(2) + '%';
+    s.style.width = sz.toFixed(1) + 'px';
+    s.style.height = sz.toFixed(1) + 'px';
+    s.style.animationDelay = rand(0, 3).toFixed(2) + 's';
+    s.style.animationDuration = rand(2, 4.5).toFixed(2) + 's';
+    frag.appendChild(s);
+  }
+  box.appendChild(frag);
+})();
+
+/* ================= 烟花引擎 ================= */
+var canvas = $('fw');
+var ctx = canvas.getContext('2d');
+var W = 0, H = 0, DPR = 1;
+var particles = [];
+var rockets = [];
+var HUES = [345, 320, 285, 205, 45, 15, 165, 100];
+
+function resize(){
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  W = window.innerWidth;
+  H = window.innerHeight;
+  canvas.width  = Math.round(W * DPR);
+  canvas.height = Math.round(H * DPR);
+  canvas.style.width  = W + 'px';
+  canvas.style.height = H + 'px';
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+}
+
+function pickHue(){
+  return HUES[Math.floor(Math.random() * HUES.length)];
+}
+
+/* 爆炸 */
+function boom(x, y, hue){
+  if (particles.length > 900) return;
+  var count = 55 + Math.floor(Math.random() * 45);
+  for (var i = 0; i < count; i++){
+    var ang = Math.random() * Math.PI * 2;
+    var spd = Math.pow(Math.random(), 0.65) * 4.6 + 0.5;
+    particles.push({
+      x: x, y: y,
+      vx: Math.cos(ang) * spd,
+      vy: Math.sin(ang) * spd,
+      life: 1,
+      decay: rand(0.009, 0.020),
+      hue: hue + rand(-22, 22),
+      size: rand(0.9, 2.4)
+    });
+  }
+  /* 中心闪光 */
+  particles.push({ x:x, y:y, vx:0, vy:0, life:1, decay:0.10, hue:hue, size:9 });
+}
+
+/* 发射火箭 */
+function launchRocket(){
+  if (rockets.length > 8) return;
+  var x = rand(W * 0.12, W * 0.88);
+  var targetY = rand(H * 0.12, H * 0.42);
+  var frames = rand(30, 48);
+  rockets.push({
+    x: x,
+    y: H + 10,
+    vy: (targetY - (H + 10)) / frames,
+    targetY: targetY,
+    hue: pickHue()
+  });
+}
+
+/* 原地直接爆炸 */
+function createBoom(){
+  boom(rand(W * 0.15, W * 0.85), rand(H * 0.12, H * 0.45), pickHue());
+}
+
+/* 主循环 */
+function loop(){
+  /* 拖尾：慢慢擦除已有像素 */
+  ctx.globalCompositeOperation = 'destination-out';
+  ctx.fillStyle = 'rgba(0,0,0,0.20)';
+  ctx.fillRect(0, 0, W, H);
+
+  ctx.globalCompositeOperation = 'lighter';
+
+  /* 火箭 */
+  for (var i = rockets.length - 1; i >= 0; i--){
+    var r = rockets[i];
+    r.y += r.vy;
+
+    ctx.beginPath();
+    ctx.fillStyle = 'hsla(' + r.hue + ',100%,75%,0.9)';
+    ctx.arc(r.x, r.y, 2.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.strokeStyle = 'hsla(' + r.hue + ',100%,70%,0.35)';
+    ctx.lineWidth = 2;
+    ctx.moveTo(r.x, r.y + 4);
+    ctx.lineTo(r.x, r.y + 20);
+    ctx.stroke();
+
+    if (r.y <= r.targetY){
+      boom(r.x, r.y, r.hue);
+      rockets.splice(i, 1);
+    }
+  }
+
+  /* 粒子 */
+  for (var j = particles.length - 1; j >= 0; j--){
+    var p = particles[j];
+    p.x += p.vx;
+    p.y += p.vy;
+    p.vy += 0.042;      /* 重力 */
+    p.vx *= 0.986;
+    p.vy *= 0.986;
+    p.life -= p.decay;
+
+    if (p.life <= 0 || p.y > H + 60){
+      particles.splice(j, 1);
+      continue;
+    }
+
+    ctx.beginPath();
+    ctx.fillStyle = 'hsla(' + p.hue + ',100%,' + (58 + p.life * 28) + '%,' + p.life + ')';
+    ctx.arc(p.x, p.y, Math.max(0.4, p.size * p.life), 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  requestAnimationFrame(loop);
+}
+
+/* 自动放烟花 */
+function autoLoop(){
+  if (!document.hidden){
+    if (Math.random() < 0.75) launchRocket();
+    else createBoom();
+  }
+  setTimeout(autoLoop, rand(450, 1100));
+}
+
+/* 点击 / 触摸放烟花 */
+function tapFire(e){
+  var x = e.clientX;
+  var y = e.clientY;
+  if (typeof x !== 'number' || typeof y !== 'number'){
+    x = rand(W * 0.2, W * 0.8);
+    y = rand(H * 0.2, H * 0.6);
+  }
+  boom(x, y, pickHue());
+}
+
+resize();
+window.addEventListener('resize', resize);
+window.addEventListener('orientationchange', function(){ setTimeout(resize, 260); });
+
+if (window.PointerEvent){
+  window.addEventListener('pointerdown', tapFire, { passive: true });
+} else {
+  window.addEventListener('touchstart', function(e){
+    var t = e.touches[0];
+    tapFire({ clientX: t.clientX, clientY: t.clientY });
+  }, { passive: true });
+  window.addEventListener('mousedown', tapFire);
+}
+
+loop();
+
+/* ================================================== */
+/* ============== 零点全屏祝福特效 ================== */
+/* ================================================== */
+
+var grandEl = $('grand');
+var flashEl = $('flash');
+var confettiBox = $('confetti');
+
+/* 生成彩带 */
+function spawnConfetti(){
+  confettiBox.innerHTML = '';
+  var colors = ['#ff5f8f','#ffd166','#6ee7ff','#a78bfa','#7cf59a','#ff9f43','#ff4d6d','#ffffff'];
+  var frag = document.createDocumentFragment();
+  var n = 48;
+  for (var i = 0; i < n; i++){
+    var c = document.createElement('i');
+    c.className = 'confetti';
+    c.style.left = rand(0, 100).toFixed(2) + '%';
+    c.style.background = colors[Math.floor(Math.random() * colors.length)];
+    c.style.setProperty('--dx', rand(-80, 80).toFixed(0) + 'px');
+    c.style.setProperty('--rot', rand(360, 1500).toFixed(0) + 'deg');
+    c.style.width  = rand(5, 9).toFixed(1) + 'px';
+    c.style.height = rand(10, 18).toFixed(1) + 'px';
+    c.style.animationDuration = rand(2.6, 5.4).toFixed(2) + 's';
+    c.style.animationDelay = rand(0, 1.8).toFixed(2) + 's';
+    frag.appendChild(c);
+  }
+  confettiBox.appendChild(frag);
+}
+
+/* 零点：全屏祝福 + 密集烟花 */
+var grandShown = false;
+function showGrand(){
+  if (grandShown) return;
+  grandShown = true;
+
+  /* 1. 白闪 */
+  flashEl.classList.remove('go');
+  void flashEl.offsetWidth;
+  flashEl.classList.add('go');
+
+  /* 2. 全屏祝福层 */
+  grandEl.classList.add('on');
+
+  /* 3. 彩带 */
+  spawnConfetti();
+
+  /* 4. 密集烟花轰炸 */
+  var times = 0;
+  var timer = setInterval(function(){
+    launchRocket();
+    if (Math.random() < 0.75) createBoom();
+    times++;
+    if (times > 42) clearInterval(timer);
+  }, 150);
+
+  /* 5. 中心大礼花（延时连爆） */
+  setTimeout(function(){
+    boom(W / 2, H * 0.42, 45);
+    boom(W * 0.22, H * 0.30, 340);
+    boom(W * 0.78, H * 0.30, 200);
+  }, 620);
+  setTimeout(function(){
+    boom(W * 0.35, H * 0.24, 285);
+    boom(W * 0.65, H * 0.24, 15);
+  }, 1300);
+  setTimeout(function(){
+    boom(W / 2, H * 0.32, 165);
+  }, 2000);
+}
+
+/* 轻触关闭全屏祝福层 */
+grandEl.addEventListener('click', function(){
+  grandEl.classList.remove('on');
+  /* 关闭时再补几发庆祝 */
+  launchRocket();
+  setTimeout(launchRocket, 180);
+});
+
+/* ================= 跨年倒计时 ================= */
+var TARGET = new Date(2027, 0, 1, 0, 0, 0).getTime();
+
+var elDay = $('day'), elHour = $('hour'), elMin = $('min'), elSec = $('sec');
+var elTip = $('tip'), elEyebrow = $('eyebrow');
+var celebrated = false;
+var lastSec = -1;
+
+function onNewYear(){
+  elTip.textContent = '2027 已经到来 · 新年快乐';
+  elEyebrow.textContent = '愿新的一年，所有美好如约而至';
+  showGrand();
+}
+
+function updateCountdown(){
+  var diff = TARGET - Date.now();
+
+  if (diff <= 0){
+    if (!celebrated){
+      celebrated = true;
+      onNewYear();
+    }
+    diff = 0;
+  }
+
+  var total = Math.floor(diff / 1000);
+  var d = Math.floor(total / 86400);
+  var h = Math.floor(total / 3600) % 24;
+  var m = Math.floor(total / 60) % 60;
+  var s = total % 60;
+
+  elDay.textContent  = pad(d);
+  elHour.textContent = pad(h);
+  elMin.textContent  = pad(m);
+  elSec.textContent  = pad(s);
+
+  /* 秒数跳动动画 */
+  if (s !== lastSec){
+    lastSec = s;
+    elSec.classList.remove('tick');
+    void elSec.offsetWidth;
+    elSec.classList.add('tick');
+  }
+}
+
+setInterval(updateCountdown, 250);
+updateCountdown();
+
+/* ================= 祝福语轮播 ================= */
+var wishes = [
+  '愿新的一年，所求皆如愿，所行化坦途',
+  '愿你所念之人平安喜乐，所想之事顺心如意',
+  '2027，愿日子清透，世事温柔',
+  '愿你三冬暖，愿你春不寒，愿你天黑有灯下雨有伞',
+  '新的一年，愿你有酒有肉有朋友，无病无灾无烦恼',
+  '愿所有的美好，都在 2027 如约而至',
+  '愿你眼中有光，心中有爱，脚下有路',
+  '2026 再见，2027 请多指教'
+];
+
+var elWish = $('wish');
+var wi = 0;
+elWish.textContent = wishes[0];
+
+setInterval(function(){
+  elWish.style.opacity = '0';
+  setTimeout(function(){
+    wi = (wi + 1) % wishes.length;
+    elWish.textContent = wishes[wi];
+    elWish.style.opacity = '1';
+  }, 520);
+}, 4200);
+
+/* ================= 启动 ================= */
+setTimeout(function(){ launchRocket(); }, 150);
+setTimeout(function(){ launchRocket(); }, 550);
+setTimeout(autoLoop, 1000);
+
+})();
+</script>
+</body>
+</html>

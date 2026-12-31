@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#07071a">
+<title>生日快乐 🎂</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { height:100%; overflow:hidden; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background:#07071a; color:#fff;
+    -webkit-user-select:none; user-select:none;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  #app {
+    position:relative; width:100%;
+    height:100vh;
+    height:100dvh;
+    overflow:hidden;
+    background: radial-gradient(ellipse at 50% 28%, #1e1b4d 0%, #0e0c29 45%, #04040d 100%);
+    touch-action: manipulation;
+  }
+  #bg { position:absolute; left:0; top:0; width:100%; height:100%; display:block; }
+
+  .stage { position:absolute; left:0; top:0; width:100%; height:100%; }
+
+  /* ---------- 蛋糕 ---------- */
+  .cake-wrap {
+    position:absolute; left:50%; top:50%;
+    transform: translate(-50%,-50%) scale(.9);
+    transition: transform 1s cubic-bezier(.22,.9,.24,1);
+    cursor:pointer;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .cake-wrap.blown {
+    transform: translate(-50%,-50%) translateY(-12vh) scale(.76);
+  }
+  .glow {
+    position:absolute; left:50%; top:52%;
+    width:320px; height:320px;
+    transform:translate(-50%,-50%);
+    background: radial-gradient(circle, rgba(255,175,60,.30) 0%, rgba(255,140,60,.10) 38%, rgba(255,140,60,0) 70%);
+    pointer-events:none;
+    transition: opacity .9s ease;
+  }
+  .cake-wrap.blown .glow { opacity:0; }
+
+  .cake {
+    position:relative;
+    display:flex; flex-direction:column; align-items:center;
+    padding-top:44px;
+    filter: drop-shadow(0 18px 28px rgba(0,0,0,.55));
+  }
+
+  .candle {
+    position:relative;
+    width:12px; height:44px;
+    border-radius:6px 6px 3px 3px;
+    background: repeating-linear-gradient(48deg, #fff 0 7px, #ff8fa3 7px 14px);
+    margin-bottom:-4px;
+    z-index:6;
+    box-shadow: 0 2px 6px rgba(0,0,0,.35);
+  }
+  .candle::after {
+    content:"";
+    position:absolute; left:50%; bottom:100%;
+    width:2px; height:6px; margin-left:-1px;
+    background:#2b2b2b; border-radius:1px;
+  }
+  .flame {
+    position:absolute; left:50%; bottom:calc(100% + 3px);
+    width:15px; height:24px; margin-left:-7.5px;
+    border-radius:50% 50% 45% 45% / 65% 65% 35% 35%;
+    background: radial-gradient(ellipse at 50% 72%, #fffbe6 0%, #ffe066 28%, #ff9d00 62%, rgba(255,110,0,.15) 100%);
+    box-shadow:
+      0 0 12px 4px rgba(255,190,70,.75),
+      0 0 30px 10px rgba(255,140,40,.35),
+      0 0 70px 24px rgba(255,120,0,.18);
+    transform-origin:50% 100%;
+    animation: flicker .85s ease-in-out infinite alternate;
+    transition: opacity .45s ease, transform .45s ease;
+  }
+  .flame.out {
+    animation:none;
+    opacity:0;
+    transform: scale(.2) translateY(4px);
+  }
+  @keyframes flicker {
+    0%   { transform: scale(1) rotate(-3deg); opacity:.95; }
+    100% { transform: scale(1.1,.88) rotate(3deg); opacity:1; }
+  }
+
+  .tier {
+    position:relative;
+    border-radius:10px 10px 6px 6px;
+    box-shadow: inset 0 -10px 16px rgba(0,0,0,.15), inset 0 6px 12px rgba(255,255,255,.32);
+    margin-top:10px;
+  }
+  /* 奶油花边 */
+  .tier::before {
+    content:"";
+    position:absolute; left:0; right:0; top:-6px; height:8px;
+    background-image: radial-gradient(circle at 50% 0%, #fffdf7 7px, transparent 7.5px);
+    background-size: 16px 8px;
+    background-repeat: repeat-x;
+    background-position: 0 0;
+  }
+  .tier.top { width:120px; height:44px; background:linear-gradient(180deg,#fff8ec,#ffe6c4); }
+  .tier.mid { width:150px; height:50px; background:linear-gradient(180deg,#ffc9d8,#ff9bb5); }
+  .tier.bot { width:180px; height:56px; background:linear-gradient(180deg,#fff0d0,#ffd98a); }
+
+  .plate {
+    width:212px; height:16px; border-radius:50%;
+    background:linear-gradient(180deg,#eceaf8,#a8a6c4);
+    margin-top:-6px;
+    box-shadow:0 10px 26px rgba(0,0,0,.45);
+  }
+
+  /* ---------- 提示 ---------- */
+  .hint {
+    position:absolute; left:0; right:0;
+    top: calc(50% + 132px);
+    text-align:center;
+    font-size:14px; letter-spacing:.08em;
+    color:#a9a6d8;
+    animation: breathe 2s ease-in-out infinite;
+    transition: opacity .4s ease;
+    pointer-events:none;
+  }
+  .hint.hide { opacity:0; animation:none; }
+  @keyframes breathe { 0%,100%{opacity:.45;} 50%{opacity:1;} }
+
+  /* ---------- 祝福语 ---------- */
+  .wish {
+    position:absolute; left:0; right:0; top:58%;
+    padding:0 26px; text-align:center;
+    opacity:0; transform: translateY(18px);
+    transition: opacity .8s ease, transform .8s ease;
+    pointer-events:none;
+  }
+  .wish.show { opacity:1; transform: translateY(0); pointer-events:auto; }
+
+  .wish-title {
+    font-size: clamp(24px, 7.5vw, 34px);
+    font-weight: 800;
+    letter-spacing:.06em;
+    background: linear-gradient(90deg,#ffd6e0,#ffe9a8,#c9b6ff,#ffd6e0);
+    background-size: 200% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+    animation: shine 4s linear infinite;
+  }
+  @keyframes shine { to { background-position:200% 0; } }
+
+  .wish-to {
+    margin-top:10px;
+    font-size:13px; letter-spacing:.1em;
+    color:#9d9ac9;
+  }
+  .wish-lines {
+    margin-top:18px;
+    font-size: clamp(14px, 4vw, 16px);
+    line-height:1.9;
+    color:#e6e4ff;
+    min-height:1px;
+  }
+  .wish-lines .line { min-height:1.9em; }
+
+  .again {
+    margin-top:24px;
+    padding:11px 26px;
+    font-size:14px; font-family:inherit; color:#fff;
+    background: linear-gradient(135deg,#ff8fab,#c77dff);
+    border:none; border-radius:999px;
+    box-shadow: 0 8px 22px rgba(199,125,255,.42);
+    opacity:0; transform: scale(.9);
+    transition: opacity .5s ease .3s, transform .15s ease;
+    cursor:pointer;
+  }
+  .wish.show .again { opacity:1; transform: scale(1); }
+  .again:active { transform: scale(.94); }
+
+  /* ---------- 音乐按钮 ---------- */
+  .music {
+    position:absolute;
+    right:16px;
+    bottom: calc(16px + env(safe-area-inset-bottom));
+    width:44px; height:44px;
+    border-radius:50%;
+    border:1px solid rgba(255,255,255,.18);
+    background: rgba(255,255,255,.08);
+    color:#cfcbf5;
+    font-size:18px; line-height:1;
+    z-index:10;
+    cursor:pointer;
+    transition: color .3s, border-color .3s, background .3s;
+  }
+  .music.playing {
+    color:#ffd166;
+    border-color: rgba(255,209,102,.5);
+    background: rgba(255,209,102,.12);
+    animation: spin 6s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<div id="app">
+  <canvas id="bg"></canvas>
+
+  <div class="stage">
+    <div class="cake-wrap" id="cakeWrap">
+      <div class="glow"></div>
+      <div class="cake">
+        <div class="candle"><div class="flame" id="flame"></div></div>
+        <div class="tier top"></div>
+        <div class="tier mid"></div>
+        <div class="tier bot"></div>
+        <div class="plate"></div>
+      </div>
+    </div>
+
+    <div class="hint" id="hint">轻触蛋糕 · 许个愿 ✨</div>
+
+    <div class="wish" id="wish">
+      <h1 class="wish-title" id="wishTitle">生日快乐</h1>
+      <div class="wish-to" id="wishTo"></div>
+      <div class="wish-lines" id="wishLines"></div>
+      <button class="again" id="again">🎉 再放一次烟花</button>
+    </div>
+  </div>
+
+  <button class="music" id="musicBtn" aria-label="播放生日歌">♪</button>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* =====================================================
+     ① 在这里改内容 👇
+     ===================================================== */
+  const CONFIG = {
+    to: '我最好的舍友',          // 收件人
+    title: '生日快乐',            // 大标题
+    lines: [                      // 祝福语，一行一句，可增删
+      '又长一岁啦 🎂',
+      '愿你三冬暖，春不寒',
+      '愿你天黑有灯，下雨有伞',
+      '愿所有美好，都如期而至 ✨'
+    ]
+  };
+  /* ===================================================== */
+
+  const app       = document.getElementById('app');
+  const bg        = document.getElementById('bg');
+  const ctx       = bg.getContext('2d');
+  const cakeWrap  = document.getElementById('cakeWrap');
+  const flame     = document.getElementById('flame');
+  const hint      = document.getElementById('hint');
+  const wish      = document.getElementById('wish');
+  const wishTitle = document.getElementById('wishTitle');
+  const wishTo    = document.getElementById('wishTo');
+  const wishLines = document.getElementById('wishLines');
+  const againBtn  = document.getElementById('again');
+  const musicBtn  = document.getElementById('musicBtn');
+
+  wishTitle.textContent = CONFIG.title;
+  wishTo.textContent = 'To · ' + CONFIG.to;
+
+  /* ---------------- 画布 ---------------- */
+  let W = 0, H = 0, DPR = 1;
+  let stars = [];
+  const parts = [];
+  const COLORS = ['#ff6b9d','#ffd93d','#6bcb77','#4d96ff','#c77dff','#ff8fab','#ffffff','#ffa94d'];
+
+  function makeStars() {
+    const n = Math.min(150, Math.max(40, Math.round(W * H / 7000)));
+    stars = [];
+    for (let i = 0; i < n; i++) {
+      stars.push({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        r: Math.random() * 1.3 + 0.4,
+        p: Math.random() * Math.PI * 2,
+        s: 0.4 + Math.random() * 0.9
+      });
+    }
+  }
+
+  function resize() {
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = bg.clientWidth || window.innerWidth;
+    H = bg.clientHeight || window.innerHeight;
+    bg.width  = Math.round(W * DPR);
+    bg.height = Math.round(H * DPR);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    makeStars();
+  }
+
+  function burst(x, y, n, power) {
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const sp = (0.3 + Math.random() * 0.7) * power;
+      parts.push({
+        x: x, y: y,
+        vx: Math.cos(a) * sp,
+        vy: Math.sin(a) * sp,
+        w: 5 + Math.random() * 7,
+        h: 3 + Math.random() * 5,
+        color: COLORS[(Math.random() * COLORS.length) | 0],
+        rot: Math.random() * 6.28,
+        vr: (Math.random() - 0.5) * 0.36,
+        life: 1,
+        decay: 0.005 + Math.random() * 0.007,
+        grav: 0.13 + Math.random() * 0.07,
+        shape: Math.random() < 0.3 ? 'circle' : 'rect'
+      });
+    }
+    if (parts.length > 700) parts.splice(0, parts.length - 700);
+  }
+
+  function frame(now) {
+    requestAnimationFrame(frame);
+
+    ctx.clearRect(0, 0, W, H);
+
+    // 星星
+    for (let i = 0; i < stars.length; i++) {
+      const s = stars[i];
+      const a = 0.22 + 0.78 * Math.abs(Math.sin(now * 0.001 * s.s + s.p));
+      ctx.globalAlpha = a;
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, 6.2832);
+      ctx.fill();
+    }
+
+    // 彩带 / 烟花粒子
+    for (let i = parts.length - 1; i >= 0; i--) {
+      const p = parts[i];
+      p.vy += p.grav;
+      p.vx *= 0.99;
+      p.vy *= 0.99;
+      p.x += p.vx;
+      p.y += p.vy;
+      p.rot += p.vr;
+      p.life -= p.decay;
+
+      if (p.life <= 0 || p.y > H + 60) { parts.splice(i, 1); continue; }
+
+      ctx.globalAlpha = Math.min(1, p.life * 1.4);
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.fillStyle = p.color;
+      if (p.shape === 'circle') {
+        ctx.beginPath();
+        ctx.arc(0, 0, p.w / 2, 0, 6.2832);
+        ctx.fill();
+      } else {
+        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+      }
+      ctx.restore();
+    }
+
+    ctx.globalAlpha = 1;
+  }
+
+  resize();
+  window.addEventListener('resize', resize);
+  window.addEventListener('orientationchange', function () {
+    setTimeout(resize, 260);
+  });
+  requestAnimationFrame(frame);
+
+  /* ---------------- 音乐（Web Audio 合成，无需外部文件） ---------------- */
+  let actx = null, master = null;
+  let playing = false, endTimer = null;
+
+  const NOTES = {
+    G4: 392.00, A4: 440.00, B4: 493.88, C5: 523.25,
+    D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99
+  };
+
+  // [音名, 时值(拍)]
+  const MELODY = [
+    ['G4',.5],['G4',.5],['A4',1],['G4',1],['C5',1],['B4',2],
+    ['G4',.5],['G4',.5],['A4',1],['G4',1],['D5',1],['C5',2],
+    ['G4',.5],['G4',.5],['G5',1],['E5',1],['C5',1],['B4',1],['A4',2],
+    ['F5',.5],['F5',.5],['E5',1],['C5',1],['D5',1],['C5',2]
+  ];
+
+  function ensureAudio() {
+    if (!actx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      try {
+        actx = new AC();
+      } catch (e) {
+        return null;
+      }
+      master = actx.createGain();
+      master.gain.value = 0.9;
+      master.connect(actx.destination);
+    }
+    if (actx.state === 'suspended') {
+      actx.resume().catch(function () {});
+    }
+    return actx;
+  }
+
+  function tone(ac, freq, start, dur) {
+    const osc = ac.createOscillator();
+    const gain = ac.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(freq, start);
+    gain.gain.setValueAtTime(0.0001, start);
+    gain.gain.exponentialRampToValueAtTime(0.20, start + 0.03);
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + dur * 0.96);
+    osc.connect(gain);
+    gain.connect(master);
+    osc.start(start);
+    osc.stop(start + dur + 0.03);
+  }
+
+  function playMelody() {
+    const ac = ensureAudio();
+    if (!ac) return ac ? ac.currentTime : 0;
+    const beat = 0.45;
+    let t = ac.currentTime + 0.15;
+    for (let i = 0; i < MELODY.length; i++) {
+      const dur = MELODY[i][1] * beat;
+      tone(ac, NOTES[MELODY[i][0]], t, dur);
+      t += dur;
+    }
+    return t;
+  }
+
+  function startMusic() {
+    const ac = ensureAudio();
+    if (!ac) return;
+    master.gain.cancelScheduledValues(ac.currentTime);
+    master.gain.setValueAtTime(0.9, ac.currentTime);
+
+    const endTime = playMelody();
+    playing = true;
+    musicBtn.classList.add('playing');
+
+    clearTimeout(endTimer);
+    endTimer = setTimeout(function () {
+      playing = false;
+      musicBtn.classList.remove('playing');
+    }, Math.max(0, (endTime - ac.currentTime) * 1000) + 400);
+  }
+
+  function stopMusic() {
+    if (!actx || !master) return;
+    master.gain.cancelScheduledValues(actx.currentTime);
+    master.gain.setTargetAtTime(0, actx.currentTime, 0.04);
+    playing = false;
+    musicBtn.classList.remove('playing');
+    clearTimeout(endTimer);
+  }
+
+  musicBtn.addEventListener('click', function (e) {
+    e.stopPropagation();
+    if (playing) stopMusic();
+    else startMusic();
+  });
+
+  /* ---------------- 打字机 ---------------- */
+  function typeText(el, text, speed, done) {
+    let i = 0;
+    el.textContent = '';
+    const timer = setInterval(function () {
+      if (i >= text.length) {
+        clearInterval(timer);
+        if (done) done();
+        return;
+      }
+      el.textContent += text.charAt(i++);
+    }, speed);
+  }
+
+  /* ---------------- 许愿流程 ---------------- */
+  let blown = false;
+  let wishShown = false;
+
+  function showWish() {
+    if (wishShown) return;
+    wishShown = true;
+    wish.classList.add('show');
+
+    let i = 0;
+    function next() {
+      if (i >= CONFIG.lines.length) return;
+      const line = document.createElement('div');
+      line.className = 'line';
+      wishLines.appendChild(line);
+      const text = CONFIG.lines[i];
+      i++;
+      typeText(line, text, 42, function () {
+        setTimeout(next, 180);
+      });
+    }
+    next();
+  }
+
+  function blow() {
+    if (blown) return;
+    blown = true;
+
+    flame.classList.add('out');
+    cakeWrap.classList.add('blown');
+    hint.classList.add('hide');
+
+    startMusic();
+
+    setTimeout(function () { burst(W / 2, H * 0.40, 130, 10); }, 120);
+    setTimeout(function () { burst(W * 0.22, H * 0.52, 60, 7); }, 380);
+    setTimeout(function () { burst(W * 0.78, H * 0.52, 60, 7); }, 540);
+
+    setTimeout(showWish, 900);
+  }
+
+  cakeWrap.addEventListener('click', blow);
+
+  againBtn.addEventListener('click', function (e) {
+    e.stopPropagation();
+    burst(W / 2, H * 0.40, 130, 10);
+    setTimeout(function () { burst(W * 0.25, H * 0.52, 60, 7); }, 240);
+    setTimeout(function () { burst(W * 0.75, H * 0.52, 60, 7); }, 400);
+    if (!playing) startMusic();
+  });
+
+  // 防止 iOS 双击缩放
+  document.addEventListener('gesturestart', function (e) { e.preventDefault(); }, { passive: false });
+
+})();
+</script>
+</body>
+</html>
